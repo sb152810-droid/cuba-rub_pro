@@ -17,7 +17,9 @@ body{
   color:#e8ecff;overflow:hidden;
   -webkit-user-select:none;user-select:none;
   -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
 }
+button,input,select,textarea{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #app{
   display:flex;flex-direction:column;
   height:100vh;height:100dvh;
@@ -26,30 +28,36 @@ body{
 
 /* ---------- TOP BAR ---------- */
 #topbar{
-  flex:0 0 auto;display:flex;align-items:center;gap:8px;
-  padding:8px 12px;
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  padding:8px 10px;
   padding-top:calc(8px + env(safe-area-inset-top));
   background:rgba(15,20,45,.78);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid rgba(120,140,255,.14);
   z-index:20;
+  min-height:0;
 }
 .chip{
-  display:flex;align-items:center;gap:5px;
+  display:flex;align-items:center;gap:4px;
   background:rgba(108,92,231,.16);
   border:1px solid rgba(140,130,255,.24);
-  border-radius:999px;padding:5px 11px;
-  font-size:13px;font-weight:700;white-space:nowrap;
-  color:#dfe4ff;
+  border-radius:999px;padding:5px 10px;
+  font-size:12.5px;font-weight:700;white-space:nowrap;
+  color:#dfe4ff;flex-shrink:0;
 }
-.chip .em{font-size:14px;line-height:1}
-#cLevelChip{margin-left:auto;background:linear-gradient(135deg,rgba(167,139,250,.28),rgba(108,92,231,.16));color:#c9bcff}
+.chip .em{font-size:13px;line-height:1}
+#cLevelChip{
+  margin-left:auto;
+  background:linear-gradient(135deg,rgba(167,139,250,.28),rgba(108,92,231,.16));
+  color:#c9bcff;
+  overflow:hidden;text-overflow:ellipsis;max-width:44vw;
+}
 
 /* ---------- CONTENT ---------- */
-#content{flex:1 1 auto;position:relative;overflow:hidden}
-.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+#content{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;min-height:0}
 .screen.active{display:flex}
-.scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px}
+.scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;min-height:0}
 
 /* ---------- TAB BAR ---------- */
 #tabbar{
@@ -64,7 +72,7 @@ body{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   padding:9px 0 8px;border:none;background:none;cursor:pointer;
   color:#6d78a8;font-size:10.5px;font-weight:700;letter-spacing:.2px;
-  transition:color .18s;
+  transition:color .18s;touch-action:manipulation;
 }
 .tab .ti{font-size:20px;line-height:1;transition:transform .18s}
 .tab.active{color:#a78bfa}
@@ -74,11 +82,13 @@ body{
 .scene{
   position:relative;display:flex;align-items:center;justify-content:center;
   perspective:900px;perspective-origin:50% 50%;
-  touch-action:none;overflow:hidden;
+  touch-action:none;overflow:hidden;min-height:0;
+  -webkit-user-select:none;user-select:none;
 }
 .cube{
   position:relative;width:0;height:0;transform-style:preserve-3d;
   transform:rotateX(-24deg) rotateY(-38deg);
+  pointer-events:none;
 }
 .holder{
   position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform;
@@ -86,7 +96,7 @@ body{
 .cubie{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}
 .face{
   position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
-  background:#08080f;overflow:hidden;
+  background:#08080f;overflow:hidden;pointer-events:auto;
 }
 .face::after{
   content:"";display:block;width:86%;height:86%;border-radius:15%;
@@ -101,6 +111,7 @@ body{
   background:linear-gradient(135deg,#7c5cff,#5b3fd6);
   color:#fff;box-shadow:0 6px 18px rgba(92,63,214,.4);
   transition:transform .12s,box-shadow .12s;
+  touch-action:manipulation;
 }
 .btn:active{transform:scale(.96);box-shadow:0 3px 10px rgba(92,63,214,.4)}
 .btn.ghost{
@@ -108,10 +119,11 @@ body{
   border:1px solid rgba(140,130,255,.25);box-shadow:none;
 }
 .btn.small{padding:8px 12px;font-size:12.5px;border-radius:11px}
+.btn:disabled{opacity:.5;pointer-events:none}
 .mini-btn{
-  border:none;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:800;
+  border:none;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800;
   background:rgba(120,140,255,.14);color:#b9c2ef;cursor:pointer;
-  border:1px solid rgba(140,130,255,.22);
+  border:1px solid rgba(140,130,255,.22);touch-action:manipulation;flex-shrink:0;
 }
 .mini-btn:active{transform:scale(.95)}
 .back-btn{
@@ -119,6 +131,7 @@ body{
   background:rgba(120,140,255,.12);border:1px solid rgba(140,130,255,.2);
   color:#c9d2ff;font-size:20px;line-height:1;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;
 }
 .back-btn:active{transform:scale(.93)}
 
@@ -129,6 +142,7 @@ body{
   border:1px solid rgba(120,140,255,.16);
   border-radius:18px;padding:13px 14px;margin-bottom:11px;
   cursor:pointer;transition:transform .14s,border-color .14s;
+  touch-action:manipulation;
 }
 .lcard:active{transform:scale(.985);border-color:rgba(167,139,250,.5)}
 .lcard.done{border-color:rgba(80,220,150,.35);background:linear-gradient(135deg,rgba(30,80,60,.5),rgba(20,45,40,.5))}
@@ -144,28 +158,32 @@ body{
 .lcard.done .lcard-status{color:#4ade80}
 
 /* ---------- LESSON PLAYER ---------- */
-.lp-player{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.lp-player{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.lp-player[hidden]{display:none}
 .lp-head{
   flex:0 0 auto;display:flex;align-items:center;gap:10px;
-  padding:10px 14px 6px;
+  padding:10px 12px 6px;
 }
 .lp-title{font-size:14px;font-weight:800;flex:1;color:#eef1ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lp-prog{font-size:11.5px;font-weight:700;color:#8b96c8;background:rgba(120,140,255,.1);padding:4px 9px;border-radius:999px}
+.lp-prog{font-size:11.5px;font-weight:700;color:#8b96c8;background:rgba(120,140,255,.1);padding:4px 9px;border-radius:999px;flex-shrink:0}
 .lp-scene{flex:1 1 auto;min-height:0}
 .lp-text{
-  flex:0 0 auto;padding:8px 16px 10px;font-size:13px;line-height:1.42;
+  flex:0 0 auto;padding:8px 14px 10px;font-size:13px;line-height:1.42;
   color:#b9c2ef;text-align:center;min-height:42px;
   display:flex;align-items:center;justify-content:center;
 }
 .movepad{
-  flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
-  padding:0 10px calc(10px + env(safe-area-inset-bottom));
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;
+  padding:0 8px calc(10px + env(safe-area-inset-bottom));
 }
 .mbtn{
-  border:1px solid rgba(120,140,255,.2);border-radius:12px;
+  border:1px solid rgba(120,140,255,.2);border-radius:11px;
   background:rgba(40,50,100,.65);color:#c9d2ff;
-  font-size:15px;font-weight:800;padding:11px 0;cursor:pointer;
+  font-size:14px;font-weight:800;padding:10px 0;cursor:pointer;
   transition:all .12s;touch-action:manipulation;
+  min-height:44px;
+  display:flex;align-items:center;justify-content:center;
+  white-space:nowrap;overflow:hidden;
 }
 .mbtn:active{transform:scale(.93);background:rgba(80,100,200,.7)}
 .mbtn.hl{
@@ -179,19 +197,24 @@ body{
 @keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
 
 /* ---------- TRAINER ---------- */
-.tr-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;flex-wrap:wrap}
+.tr-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;flex-wrap:nowrap}
 .tr-scramble{
-  flex:1 1 auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  flex:1 1 auto;min-width:0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   font-size:13px;font-weight:700;color:#b9c2ef;line-height:1.4;
   background:rgba(120,140,255,.08);border:1px solid rgba(140,130,255,.16);
   border-radius:12px;padding:9px 12px;min-height:40px;
   display:flex;align-items:center;
+  word-break:break-word;
 }
 .tr-timer{
   flex:0 0 auto;margin:6px 12px;border-radius:22px;
   background:rgba(20,26,55,.7);border:2px solid rgba(120,140,255,.18);
   padding:20px 14px;text-align:center;cursor:pointer;
-  transition:background .16s,border-color .16s;touch-action:none;
+  transition:background .16s,border-color .16s;
+  touch-action:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
 }
 .tr-timer.holding{border-color:#ffb020;background:rgba(60,45,15,.7)}
 .tr-timer.ready{border-color:#22c55e;background:rgba(20,60,35,.75);box-shadow:0 0 26px rgba(34,197,94,.35)}
@@ -199,8 +222,9 @@ body{
 .tr-time{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   font-size:52px;font-weight:900;letter-spacing:-2px;color:#eef1ff;line-height:1;
+  pointer-events:none;
 }
-.tr-hint{font-size:11.5px;color:#8b96c8;margin-top:8px;font-weight:700}
+.tr-hint{font-size:11.5px;color:#8b96c8;margin-top:8px;font-weight:700;pointer-events:none}
 .tr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 6px}
 .stat{
   background:rgba(30,38,80,.6);border:1px solid rgba(120,140,255,.14);
@@ -216,6 +240,9 @@ body{
   border:1px solid rgba(120,140,255,.2);border-radius:13px;
   background:rgba(40,50,100,.65);color:#c9d2ff;
   font-size:17px;font-weight:900;padding:15px 0;cursor:pointer;transition:all .12s;
+  touch-action:manipulation;
+  min-height:52px;
+  white-space:nowrap;overflow:hidden;
 }
 .spbtn:active{transform:scale(.93)}
 .spbtn.hl{background:linear-gradient(135deg,#7c5cff,#5b3fd6);border-color:#a78bfa;color:#fff;box-shadow:0 0 18px rgba(124,92,255,.65)}
@@ -223,41 +250,55 @@ body{
 .sp-time{font-family:ui-monospace,monospace;font-size:20px;font-weight:900;color:#a78bfa;flex:1}
 
 /* ---------- SOLVER ---------- */
-.sv-view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.sv-view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .sv-view[hidden]{display:none}
-.sv-head{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
+.sv-head{display:flex;align-items:center;gap:10px;padding:10px 12px 6px;flex:0 0 auto}
 .sv-title{font-size:14px;font-weight:800;flex:1;color:#eef1ff}
-.sv-palette{display:flex;gap:7px;padding:0 12px 8px;flex-wrap:wrap}
+.sv-palette{display:flex;gap:7px;padding:0 12px 8px;flex-wrap:wrap;flex:0 0 auto}
 .pcolor{
   width:38px;height:38px;border-radius:11px;border:2px solid rgba(255,255,255,.12);
   cursor:pointer;transition:transform .12s,border-color .12s;padding:0;
+  touch-action:manipulation;
 }
 .pcolor.sel{border-color:#a78bfa;transform:scale(1.1);box-shadow:0 0 14px rgba(167,139,250,.6)}
+
+/* NET: фіксована сітка, що тримає пропорції */
+#netWrap{
+  flex:1 1 auto;min-height:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 12px;
+}
 #net{
-  flex:1 1 auto;display:grid;
+  display:grid;
   grid-template-columns:repeat(4,1fr);
   grid-template-rows:repeat(3,1fr);
-  gap:5px;padding:0 12px;touch-action:none;min-height:0;
-  align-content:start;
+  gap:5px;
+  width:100%;
+  max-width:420px;
+  aspect-ratio:4/3;
+  max-height:100%;
+  touch-action:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
 }
-#net{aspect-ratio:4/3;max-height:100%;}
-.nf{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px}
+.nf{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;min-width:0;min-height:0}
 .nf[data-face="U"]{grid-column:2;grid-row:1}
 .nf[data-face="L"]{grid-column:1;grid-row:2}
 .nf[data-face="F"]{grid-column:2;grid-row:2}
 .nf[data-face="R"]{grid-column:3;grid-row:2}
 .nf[data-face="B"]{grid-column:4;grid-row:2}
 .nf[data-face="D"]{grid-column:2;grid-row:3}
-.nc{border-radius:3px;background:#232a4d;border:1px solid rgba(120,140,255,.1)}
-.sv-actions{display:flex;gap:9px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.nc{border-radius:3px;background:#232a4d;border:1px solid rgba(120,140,255,.1);min-width:0;min-height:0}
+.nc.center{border-width:2px;border-color:rgba(255,255,255,.28)}
+.sv-actions{display:flex;gap:9px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));flex:0 0 auto}
 .sv-actions .btn{flex:1}
 .sv-scene{flex:1 1 auto;min-height:0}
 .sv-desc{
-  flex:0 0 auto;padding:8px 16px 12px;font-size:13.5px;line-height:1.42;
+  flex:0 0 auto;padding:8px 14px 12px;font-size:13.5px;line-height:1.42;
   color:#b9c2ef;text-align:center;min-height:46px;
   display:flex;align-items:center;justify-content:center;
 }
-.sv-nav{display:flex;gap:9px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.sv-nav{display:flex;gap:9px;padding:0 12px calc(12px + env(safe-area-inset-bottom));flex:0 0 auto}
 .sv-nav .btn{flex:1}
 
 /* ---------- PROFILE ---------- */
@@ -266,9 +307,9 @@ body{
   border:1px solid rgba(120,140,255,.16);border-radius:18px;
   padding:14px;margin-bottom:12px;
 }
-.pf-lvrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.pf-lvrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:10px}
 .pf-lvname{font-size:18px;font-weight:900;color:#c9bcff}
-.pf-lvxp{font-size:12px;font-weight:800;color:#8b96c8}
+.pf-lvxp{font-size:12px;font-weight:800;color:#8b96c8;text-align:right}
 .pf-bar{height:11px;border-radius:999px;background:rgba(10,14,35,.8);overflow:hidden}
 .pf-bar > div{height:100%;border-radius:999px;background:linear-gradient(90deg,#7c5cff,#a78bfa);transition:width .5s;box-shadow:0 0 14px rgba(124,92,255,.6)}
 .badge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
@@ -282,41 +323,58 @@ body{
 .badge .bt{font-size:11.5px;font-weight:800;color:#eef1ff;line-height:1.25}
 .badge .bd{font-size:9.5px;color:#8b96c8;line-height:1.2;margin-top:2px}
 .stat-list{display:flex;flex-direction:column;gap:2px}
-.strow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(120,140,255,.08);font-size:13px}
+.strow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(120,140,255,.08);font-size:13px;gap:10px}
 .strow:last-child{border-bottom:none}
 .strow .k{color:#8b96c8;font-weight:600}
-.strow .v{color:#eef1ff;font-weight:800;font-family:ui-monospace,monospace}
+.strow .v{color:#eef1ff;font-weight:800;font-family:ui-monospace,monospace;text-align:right}
 
 /* ---------- MODAL / TOAST ---------- */
 #modal{
   position:fixed;inset:0;display:none;align-items:center;justify-content:center;
-  background:rgba(5,8,20,.72);backdrop-filter:blur(6px);z-index:100;padding:24px;
+  background:rgba(5,8,20,.72);backdrop-filter:blur(6px);z-index:100;padding:20px;
+  overscroll-behavior:contain;
 }
 #modal.on{display:flex}
 .modal-box{
   background:linear-gradient(135deg,#242e63,#151b3d);
   border:1px solid rgba(167,139,250,.35);border-radius:22px;
-  padding:24px 22px;text-align:center;max-width:340px;width:100%;
+  padding:22px 20px;text-align:center;max-width:340px;width:100%;
+  max-height:calc(100vh - 40px);overflow-y:auto;
   box-shadow:0 20px 60px rgba(0,0,0,.6);
   animation:pop .28s cubic-bezier(.2,1.3,.4,1);
 }
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-.modal-emoji{font-size:46px;margin-bottom:8px}
+.modal-emoji{font-size:44px;margin-bottom:8px}
 .modal-title{font-size:19px;font-weight:900;color:#eef1ff;margin-bottom:6px}
 .modal-text{font-size:13px;color:#a7b0dd;line-height:1.45;margin-bottom:16px}
 .modal-box .btn{width:100%}
 #toast{
-  position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);
+  position:fixed;left:50%;
+  bottom:calc(84px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(20px);
   background:rgba(20,26,55,.96);border:1px solid rgba(140,130,255,.3);
   color:#e8ecff;font-size:12.5px;font-weight:700;padding:11px 18px;border-radius:14px;
-  opacity:0;transition:all .25s;pointer-events:none;z-index:90;max-width:88vw;text-align:center;
+  opacity:0;transition:all .25s;pointer-events:none;z-index:90;
+  max-width:88vw;text-align:center;
   box-shadow:0 10px 30px rgba(0,0,0,.5);
+  line-height:1.35;
 }
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* spinner */
 .spin{width:20px;height:20px;border:2.5px solid rgba(167,139,250,.25);border-top-color:#a78bfa;border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* невеликі екрани */
+@media (max-width:380px){
+  .tr-time{font-size:44px}
+  .mbtn{font-size:13px;min-height:42px}
+  .spbtn{font-size:15px;min-height:48px}
+  .pcolor{width:34px;height:34px}
+  .chip{font-size:11.5px;padding:4px 9px}
+  .lcard{padding:11px 12px}
+  .lcard-ico{width:40px;height:40px;flex:0 0 40px;font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -379,7 +437,7 @@ body{
           <div class="sv-title">Розфарбуй свій кубик</div>
         </div>
         <div class="sv-palette" id="svPalette"></div>
-        <div id="net"></div>
+        <div id="netWrap"><div id="net"></div></div>
         <div class="sv-actions">
           <button class="btn ghost" id="svReset">Очистити</button>
           <button class="btn" id="svSolve">Скласти кубик</button>
@@ -445,7 +503,6 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 
 function rotX(deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [1,0,0, 0,c,-s, 0,s,c];}
 function rotY(deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [c,0,s, 0,1,0, -s,0,c];}
-function rotZ(deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [c,-s,0, s,c,0, 0,0,1];}
 function matMul(a,b){
   const r=new Array(9);
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)
@@ -468,6 +525,7 @@ let audioCtx = null;
 function initAudio(){
   if(audioCtx) return;
   try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  if(audioCtx && audioCtx.state === 'suspended'){ try{ audioCtx.resume(); }catch(e){} }
 }
 function beep(freq,dur,type,gain){
   if(!audioCtx) return;
@@ -500,6 +558,9 @@ function loadState(){
     const raw = localStorage.getItem(STORE_KEY);
     if(raw){ const o=JSON.parse(raw); state = Object.assign(state, o); }
   }catch(e){}
+  if(!Array.isArray(state.times)) state.times = [];
+  if(!state.lessons || typeof state.lessons !== 'object') state.lessons = {};
+  if(!state.badges || typeof state.badges !== 'object') state.badges = {};
 }
 function saveState(){
   try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
@@ -524,7 +585,7 @@ function getLevel(xp){
 
 const BADGES = [
   {id:'first_cross', icon:'✚',  name:'Перший хрест',      desc:'Пройди урок «Білий хрест»'},
-  {id:'pif_paf',     icon:'⚡',  name:'Майстер Піф-пафу',  desc:'100 ходів R U R\' U\''},
+  {id:'pif_paf',     icon:'⚡',  name:'Майстер Піф-пафу',  desc:'100 комбо R U R\' U\''},
   {id:'sub60',       icon:'⏱️', name:'Зібрано за хвилину', desc:'Результат менше 60 с'},
   {id:'sub30',       icon:'🚀', name:'Зібрано за 30 с',   desc:'Результат менше 30 с'},
   {id:'streak7',     icon:'🔥', name:'7 днів без пропусків', desc:'Займайся 7 днів підряд'}
@@ -548,7 +609,7 @@ function addXP(n){
   state.xp += n;
   saveState();
   updateHUD();
-  renderProfile();
+  if($('s-profile').classList.contains('active')) renderProfile();
 }
 
 function updateHUD(){
@@ -566,7 +627,7 @@ function checkStreak(){
   state.lastActive = today;
   saveState();
   updateHUD();
-  renderProfile();
+  if($('s-profile').classList.contains('active')) renderProfile();
   if(state.streak >= 7) awardBadge('streak7');
 }
 
@@ -779,12 +840,12 @@ class Cube3D {
 
   _attachSwipe(){
     const el = this.container;
-    let sx=0, sy=0, startEl=null, active=false;
+    let sx=0, sy=0, startEl=null, active=false, pid=null;
     el.addEventListener('touchstart', e=>{
       if(e.touches.length !== 1) return;
       const t = e.touches[0];
       sx = t.clientX; sy = t.clientY;
-      startEl = document.elementFromPoint(sx, sy);
+      startEl = e.target;
       active = true;
     }, {passive:true});
     el.addEventListener('touchend', e=>{
@@ -900,7 +961,7 @@ const LESSONS = [
 ];
 
 let lessonCube = null;
-let lState = { lesson:null, stepIdx:0, moveIdx:0 };
+let lState = { lesson:null, stepIdx:0, moveIdx:0, pifStreak:0, lastMove:'' };
 
 function renderLessonList(){
   const box = $('lessonList');
@@ -922,7 +983,7 @@ function renderLessonList(){
 }
 
 function openLesson(ls){
-  lState = { lesson:ls, stepIdx:0, moveIdx:0 };
+  lState = { lesson:ls, stepIdx:0, moveIdx:0, pifStreak:0, lastMove:'' };
   $('lessonList').style.display = 'none';
   $('lessonPlayer').hidden = false;
   $('lessonTitle').textContent = ls.title + ' — ' + ls.sub;
@@ -992,9 +1053,23 @@ function onPadMove(m){
   vibrate(8);
   lessonCube.doMove(m, true, 150);
   state.totalMoves++;
-  if(PIF.includes(m) && st.moves.length >= 4){
-    // наближено рахуємо "піф-пафи"
+
+  // Правильний підрахунок комбо R U R' U' поспіль
+  const seq = ['R','U',"R'","U'"];
+  const expectedIdx = lState.pifStreak % 4;
+  if(m === seq[expectedIdx]){
+    lState.pifStreak++;
+    if(lState.pifStreak > 0 && lState.pifStreak % 4 === 0){
+      state.pifPaf = (state.pifPaf||0) + 1;
+      if(state.pifPaf >= 100) awardBadge('pif_paf');
+    }
+  } else if(m === 'R'){
+    // початок нового комбо
+    lState.pifStreak = 1;
+  } else {
+    lState.pifStreak = 0;
   }
+
   lState.moveIdx++;
   if(lState.moveIdx >= st.moves.length){
     lState.stepIdx++;
@@ -1005,11 +1080,6 @@ function onPadMove(m){
     }
   } else {
     updateLessonHighlight();
-  }
-  // рахуємо піф-пафи
-  if(lState.moveIdx % 4 === 0){
-    state.pifPaf = (state.pifPaf||0) + 1;
-    if(state.pifPaf >= 100) awardBadge('pif_paf');
   }
   saveState();
 }
@@ -1047,7 +1117,6 @@ $('lessonBack').onclick = ()=>{
 /* ============================================================
    ТРЕНАЖЕР ШВИДКОСТІ
 ============================================================ */
-const OPP = {U:'D',D:'U',L:'R',R:'L',F:'B',B:'F'};
 const AXIS = {U:'y',D:'y',L:'x',R:'x',F:'z',B:'z'};
 
 function genScramble(n){
@@ -1068,7 +1137,7 @@ function genScramble(n){
 }
 
 function fmtTime(sec){
-  if(sec == null) return '—';
+  if(sec == null || isNaN(sec)) return '—';
   if(sec >= 60){
     const m = Math.floor(sec/60);
     const s = sec - m*60;
@@ -1081,18 +1150,18 @@ let tState = 'idle';
 let tHoldTimer = null;
 let tStart = 0;
 let tRaf = null;
+let tPointerId = null;
 
 const ta = $('trTimerArea');
 
 function timerPointerDown(e){
   e.preventDefault();
   initAudio();
-  if(tState === 'running'){
-    stopTimer();
-    return;
-  }
+  if(tState === 'running'){ stopTimer(); return; }
   if(tState === 'idle'){
     tState = 'holding';
+    tPointerId = e.pointerId;
+    try{ ta.setPointerCapture(e.pointerId); }catch(err){}
     ta.classList.add('holding');
     $('trHint').textContent = 'Тримай...';
     tHoldTimer = setTimeout(()=>{
@@ -1109,6 +1178,9 @@ function timerPointerDown(e){
 }
 
 function timerPointerUp(e){
+  if(tPointerId !== null && e.pointerId !== tPointerId) return;
+  try{ ta.releasePointerCapture(e.pointerId); }catch(err){}
+  tPointerId = null;
   if(tState === 'holding'){
     clearTimeout(tHoldTimer);
     tState = 'idle';
@@ -1119,7 +1191,20 @@ function timerPointerUp(e){
   }
 }
 
+function timerPointerCancel(e){
+  if(tPointerId !== null && e.pointerId !== tPointerId) return;
+  try{ ta.releasePointerCapture(e.pointerId); }catch(err){}
+  tPointerId = null;
+  if(tState === 'holding' || tState === 'ready'){
+    clearTimeout(tHoldTimer);
+    tState = 'idle';
+    ta.classList.remove('holding','ready');
+    $('trHint').textContent = 'Затисни і відпусти';
+  }
+}
+
 function startTimer(){
+  if(tState === 'running') return;
   tState = 'running';
   ta.classList.remove('ready','holding');
   ta.classList.add('running');
@@ -1136,25 +1221,26 @@ function tickTimer(){
 }
 
 function stopTimer(){
+  if(tState !== 'running') return;
   cancelAnimationFrame(tRaf);
   const t = (performance.now() - tStart)/1000;
   tState = 'idle';
   ta.classList.remove('running');
   $('trHint').textContent = 'Затисни і відпусти';
   $('trTime').textContent = fmtTime(t);
+
+  // Ігноруємо випадкові тапи < 0.3с
+  if(t < 0.3){
+    clickSound();
+    return;
+  }
   recordTime(t);
 }
 
 ta.addEventListener('pointerdown', timerPointerDown);
 ta.addEventListener('pointerup', timerPointerUp);
-ta.addEventListener('pointercancel', ()=>{
-  if(tState === 'holding' || tState === 'ready'){
-    clearTimeout(tHoldTimer);
-    tState = 'idle';
-    ta.classList.remove('holding','ready');
-    $('trHint').textContent = 'Затисни і відпусти';
-  }
-});
+ta.addEventListener('pointercancel', timerPointerCancel);
+ta.addEventListener('contextmenu', e=>e.preventDefault());
 
 function recordTime(t){
   state.times.push(t);
@@ -1182,11 +1268,13 @@ function recordTime(t){
 }
 
 function calcAo5(times){
-  if(times.length < 5) return null;
+  if(!Array.isArray(times) || times.length < 5) return null;
   const last5 = times.slice(-5);
   const s = [...last5].sort((a,b)=>a-b);
   const trim = s.slice(1,4);
-  return trim.reduce((a,b)=>a+b,0)/3;
+  const sum = trim.reduce((a,b)=>a+b,0);
+  if(isNaN(sum)) return null;
+  return sum/3;
 }
 
 function updateTrainerStats(){
@@ -1197,10 +1285,12 @@ function updateTrainerStats(){
 }
 
 function newScramble(){
+  // Скидаємо таймер, якщо він біжить
+  if(tState === 'running'){ cancelAnimationFrame(tRaf); tState = 'idle'; }
+  if(tState === 'holding' || tState === 'ready'){ clearTimeout(tHoldTimer); tState = 'idle'; }
+  ta.classList.remove('holding','ready','running');
   $('trScramble').textContent = genScramble(20);
   $('trTime').textContent = '0.00';
-  tState = 'idle';
-  ta.classList.remove('holding','ready','running');
   $('trHint').textContent = 'Затисни і відпусти';
   clickSound();
 }
@@ -1262,7 +1352,8 @@ function tickSprint(){
 }
 
 function finishSprint(){
-  cancelAnimationFrame(sprintRaf);
+  if(sprintRaf) cancelAnimationFrame(sprintRaf);
+  sprintRaf = null;
   const t = (performance.now()-sprintStart)/1000;
   sprintIdx = -1;
   $('spTime').textContent = t.toFixed(2) + ' с';
@@ -1277,7 +1368,7 @@ function finishSprint(){
   addXP(15);
   checkStreak();
   saveState();
-  updateProfileStats();
+  if($('s-profile').classList.contains('active')) renderProfile();
   winSound();
   if(isBest) showToast('⚡ Новий рекорд спринту: ' + t.toFixed(2) + ' с');
 }
@@ -1301,8 +1392,10 @@ const PALETTE = [
 ];
 const NET_FACES = ['U','L','F','R','B','D'];
 const DEFAULT_CENTERS = {U:'w', L:'o', F:'g', R:'r', B:'b', D:'y'};
+const EXPECTED_CENTER_ORDER = ['w','r','g','y','o','b']; // U R F D L B
 let netState = {};
 let currentColor = 'w';
+let netInited = false;
 
 function colorHex(id){
   const c = PALETTE.find(p=>p.id===id);
@@ -1310,10 +1403,12 @@ function colorHex(id){
 }
 
 function initNet(){
+  if(netInited) return;
+  netInited = true;
   NET_FACES.forEach(f=>{ netState[f] = new Array(9).fill(null); });
   buildNet();
   buildPalette();
-  resetNet(true);
+  resetNet();
 }
 
 function buildNet(){
@@ -1325,7 +1420,7 @@ function buildNet(){
     d.dataset.face = f;
     for(let i=0;i<9;i++){
       const c = document.createElement('div');
-      c.className = 'nc';
+      c.className = 'nc' + (i === 4 ? ' center' : '');
       c.dataset.face = f;
       c.dataset.idx = i;
       c.style.background = '#232a4d';
@@ -1353,7 +1448,7 @@ function buildPalette(){
   }
 }
 
-function resetNet(centersOnly){
+function resetNet(){
   NET_FACES.forEach(f=>{ netState[f] = new Array(9).fill(null); });
   NET_FACES.forEach(f=>{ netState[f][4] = DEFAULT_CENTERS[f]; });
   refreshNet();
@@ -1364,13 +1459,27 @@ function refreshNet(){
     const f = cell.dataset.face, i = +cell.dataset.idx;
     const col = netState[f][i];
     cell.style.background = col ? colorHex(col) : '#232a4d';
-    if(col) cell.style.borderColor = 'rgba(255,255,255,.18)';
-    else cell.style.borderColor = 'rgba(120,140,255,.1)';
+    cell.style.borderColor = col ? 'rgba(255,255,255,.18)' : 'rgba(120,140,255,.1)';
   });
 }
 
 let netPainting = false;
 const netEl = $('net');
+
+function paintCellAt(clientX, clientY){
+  const el = document.elementFromPoint(clientX, clientY);
+  if(!el || !el.classList || !el.classList.contains('nc')) return;
+  paintCell(el);
+}
+
+function paintCell(cell){
+  const f = cell.dataset.face, i = +cell.dataset.idx;
+  if(i === 4) return; // центри не змінюємо
+  if(netState[f][i] === currentColor) return;
+  netState[f][i] = currentColor;
+  refreshNet();
+  vibrate(5);
+}
 
 netEl.addEventListener('pointerdown', e=>{
   const c = e.target.closest('.nc');
@@ -1382,22 +1491,15 @@ netEl.addEventListener('pointerdown', e=>{
 });
 netEl.addEventListener('pointermove', e=>{
   if(!netPainting) return;
-  const el = document.elementFromPoint(e.clientX, e.clientY);
-  if(el && el.classList && el.classList.contains('nc')) paintCell(el);
+  paintCellAt(e.clientX, e.clientY);
 });
-document.addEventListener('pointerup', ()=>{ netPainting = false; });
-document.addEventListener('pointercancel', ()=>{ netPainting = false; });
-
-function paintCell(cell){
-  const f = cell.dataset.face, i = +cell.dataset.idx;
-  if(netState[f][i] === currentColor) return;
-  netState[f][i] = currentColor;
-  refreshNet();
-  vibrate(5);
-}
+netEl.addEventListener('pointerup', ()=>{ netPainting = false; });
+netEl.addEventListener('pointercancel', ()=>{ netPainting = false; });
+netEl.addEventListener('pointerleave', ()=>{ netPainting = false; });
+netEl.addEventListener('contextmenu', e=>e.preventDefault());
 
 $('svReset').onclick = ()=>{
-  resetNet(true);
+  resetNet();
   showToast('Кубик очищено — центри вже стоять.');
   clickSound();
 };
@@ -1413,13 +1515,15 @@ function loadCubeLib(){
       'https://unpkg.com/cubejs@0.1.2/lib/cube.min.js'
     ];
     let i = 0;
+    const timer = setTimeout(()=>{ reject(new Error('Таймаут завантаження модуля')); }, 12000);
     const next = ()=>{
-      if(i >= urls.length){ reject(new Error('Не вдалося завантажити модуль розв\'язувача')); return; }
+      if(i >= urls.length){ clearTimeout(timer); reject(new Error('Не вдалося завантажити модуль розв\'язувача')); return; }
       const s = document.createElement('script');
       s.src = urls[i++];
       s.onload = ()=>{
+        clearTimeout(timer);
         if(window.Cube) resolve(window.Cube);
-        else next();
+        else reject(new Error('Модуль не ініціалізований'));
       };
       s.onerror = next;
       document.head.appendChild(s);
@@ -1448,6 +1552,13 @@ function validateNet(){
   }
   const cs = new Set(Object.values(centers));
   if(cs.size !== 6) return {ok:false, msg:'Центри граней мають бути 6 різних кольорів.'};
+  // Перевірка стандартної орієнтації: U=w, R=r, F=g, D=y, L=o, B=b
+  const expected = {U:'w', R:'r', F:'g', D:'y', L:'o', B:'b'};
+  for(const f of ['U','R','F','D','L','B']){
+    if(centers[f] !== expected[f]){
+      return {ok:false, msg:`Центр грані ${f} має бути кольору «${PALETTE.find(p=>p.id===expected[f]).name}».`};
+    }
+  }
   return {ok:true, centers};
 }
 
@@ -1501,11 +1612,12 @@ $('svSolve').onclick = async ()=>{
   try{
     const Cube = await loadCubeLib();
     if(!solverInited){
-      await new Promise(r=>setTimeout(r, 40));
+      // Важкий initSolver — даємо браузеру відмалювати спінер
+      await new Promise(r=>setTimeout(r, 60));
       Cube.initSolver();
       solverInited = true;
     }
-    await new Promise(r=>setTimeout(r, 40));
+    await new Promise(r=>setTimeout(r, 30));
 
     const cube = Cube.fromString(facelets);
     const raw = cube.solve();
@@ -1519,7 +1631,7 @@ $('svSolve').onclick = async ()=>{
     solIndex = 0;
     openSolverOutput();
   }catch(err){
-    showToast('Не вдалося розв\'язати. Перевір, чи правильно розфарбований кубик.');
+    showToast('Не вдалося розв\'язати. Перевір розфарбування кубика.');
     errSound();
   }finally{
     btn.disabled = false;
@@ -1538,7 +1650,6 @@ function openSolverOutput(){
     solverCube.resize();
     solverCube.reset();
 
-    // Встановлюємо стан: застосовуємо обернену послідовність до зібраного кубика
     const inv = solMoves.slice().reverse().map(invertMove);
     for(const m of inv) solverCube.applyMove(m, false);
 
@@ -1682,9 +1793,11 @@ function switchScreen(name){
   if(el) el.classList.add('active');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.screen === name));
 
+  checkStreak();
+
   if(name === 'lessons'){
     requestAnimationFrame(()=>{ if(lessonCube && !$('lessonPlayer').hidden) lessonCube.resize(); });
-    renderLessonList();
+    if($('lessonPlayer').hidden) renderLessonList();
   }
   if(name === 'trainer'){
     updateTrainerStats();
@@ -1693,7 +1806,7 @@ function switchScreen(name){
     renderProfile();
   }
   if(name === 'solver'){
-    if(!$('net').children.length) initNet();
+    if(!netInited) initNet();
     if(solverCube && !$('svOutput').hidden) requestAnimationFrame(()=>solverCube.resize());
   }
 }
@@ -1771,7 +1884,6 @@ function setupPWA(){
     }
     link.href = url;
 
-    // apple-touch-icon
     let ati = document.querySelector('link[rel="apple-touch-icon"]');
     if(!ati){
       ati = document.createElement('link');
@@ -1780,7 +1892,6 @@ function setupPWA(){
     }
     ati.href = icon192;
 
-    // favicon
     let fav = document.querySelector('link[rel="icon"]');
     if(!fav){
       fav = document.createElement('link');
@@ -1805,15 +1916,10 @@ function init(){
   renderProfile();
   updateHUD();
 
-  // Розблокування аудіо при першому дотику
   const unlock = ()=>{ initAudio(); };
   document.addEventListener('pointerdown', unlock, {once:true});
   document.addEventListener('touchstart', unlock, {once:true});
 
-  // Стрік при першій взаємодії
-  document.addEventListener('pointerdown', ()=>{ checkStreak(); }, {once:true});
-
-  // Оновлення при зміні розміру
   let rzT = null;
   window.addEventListener('resize', ()=>{
     clearTimeout(rzT);
@@ -1827,6 +1933,11 @@ function init(){
       if(lessonCube && !$('lessonPlayer').hidden) lessonCube.resize();
       if(solverCube && !$('svOutput').hidden) solverCube.resize();
     }, 320);
+  });
+
+  // Заборона контекстного меню на довгий тап
+  document.addEventListener('contextmenu', e=>{
+    if(e.target.closest('#app')) e.preventDefault();
   });
 }
 
