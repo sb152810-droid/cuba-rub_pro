@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1020">
+<title>Кубік — Тренажер 3×3</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:radial-gradient(1100px 700px at 50% -10%,#1b2450,#0b1020 62%);
+  color:#e8ecff;overflow:hidden;
+  -webkit-user-select:none;user-select:none;
+  -webkit-font-smoothing:antialiased;
+}
+#app{
+  display:flex;flex-direction:column;
+  height:100vh;height:100dvh;
+  position:relative;
+}
+
+/* ---------- TOP BAR ---------- */
+#topbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  padding:8px 12px;
+  padding-top:calc(8px + env(safe-area-inset-top));
+  background:rgba(15,20,45,.78);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(120,140,255,.14);
+  z-index:20;
+}
+.chip{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(108,92,231,.16);
+  border:1px solid rgba(140,130,255,.24);
+  border-radius:999px;padding:5px 11px;
+  font-size:13px;font-weight:700;white-space:nowrap;
+  color:#dfe4ff;
+}
+.chip .em{font-size:14px;line-height:1}
+#cLevelChip{margin-left:auto;background:linear-gradient(135deg,rgba(167,139,250,.28),rgba(108,92,231,.16));color:#c9bcff}
+
+/* ---------- CONTENT ---------- */
+#content{flex:1 1 auto;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+.scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px}
+
+/* ---------- TAB BAR ---------- */
+#tabbar{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(13,18,40,.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid rgba(120,140,255,.14);
+  padding-bottom:env(safe-area-inset-bottom);
+  z-index:20;
+}
+.tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:9px 0 8px;border:none;background:none;cursor:pointer;
+  color:#6d78a8;font-size:10.5px;font-weight:700;letter-spacing:.2px;
+  transition:color .18s;
+}
+.tab .ti{font-size:20px;line-height:1;transition:transform .18s}
+.tab.active{color:#a78bfa}
+.tab.active .ti{transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 0 8px rgba(167,139,250,.85))}
+
+/* ---------- 3D CUBE ---------- */
+.scene{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  perspective:900px;perspective-origin:50% 50%;
+  touch-action:none;overflow:hidden;
+}
+.cube{
+  position:relative;width:0;height:0;transform-style:preserve-3d;
+  transform:rotateX(-24deg) rotateY(-38deg);
+}
+.holder{
+  position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform;
+}
+.cubie{position:absolute;left:0;top:0;transform-style:preserve-3d;will-change:transform}
+.face{
+  position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
+  background:#08080f;overflow:hidden;
+}
+.face::after{
+  content:"";display:block;width:86%;height:86%;border-radius:15%;
+  background:var(--c);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.38);
+}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  border:none;border-radius:14px;padding:12px 18px;
+  font-size:14.5px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#7c5cff,#5b3fd6);
+  color:#fff;box-shadow:0 6px 18px rgba(92,63,214,.4);
+  transition:transform .12s,box-shadow .12s;
+}
+.btn:active{transform:scale(.96);box-shadow:0 3px 10px rgba(92,63,214,.4)}
+.btn.ghost{
+  background:rgba(120,140,255,.1);color:#b9c2ef;
+  border:1px solid rgba(140,130,255,.25);box-shadow:none;
+}
+.btn.small{padding:8px 12px;font-size:12.5px;border-radius:11px}
+.mini-btn{
+  border:none;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:800;
+  background:rgba(120,140,255,.14);color:#b9c2ef;cursor:pointer;
+  border:1px solid rgba(140,130,255,.22);
+}
+.mini-btn:active{transform:scale(.95)}
+.back-btn{
+  width:34px;height:34px;flex:0 0 34px;border-radius:11px;
+  background:rgba(120,140,255,.12);border:1px solid rgba(140,130,255,.2);
+  color:#c9d2ff;font-size:20px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.back-btn:active{transform:scale(.93)}
+
+/* ---------- LESSONS LIST ---------- */
+.lcard{
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,rgba(45,55,110,.55),rgba(25,32,70,.55));
+  border:1px solid rgba(120,140,255,.16);
+  border-radius:18px;padding:13px 14px;margin-bottom:11px;
+  cursor:pointer;transition:transform .14s,border-color .14s;
+}
+.lcard:active{transform:scale(.985);border-color:rgba(167,139,250,.5)}
+.lcard.done{border-color:rgba(80,220,150,.35);background:linear-gradient(135deg,rgba(30,80,60,.5),rgba(20,45,40,.5))}
+.lcard-ico{
+  width:44px;height:44px;flex:0 0 44px;border-radius:13px;
+  background:rgba(120,140,255,.14);display:flex;align-items:center;justify-content:center;
+  font-size:21px;
+}
+.lcard-body{flex:1 1 auto;min-width:0}
+.lcard-title{font-size:14.5px;font-weight:800;color:#eef1ff;margin-bottom:2px}
+.lcard-sub{font-size:12px;color:#8b96c8;line-height:1.3}
+.lcard-status{font-size:16px;color:#8b96c8;flex:0 0 auto}
+.lcard.done .lcard-status{color:#4ade80}
+
+/* ---------- LESSON PLAYER ---------- */
+.lp-player{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.lp-head{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;
+  padding:10px 14px 6px;
+}
+.lp-title{font-size:14px;font-weight:800;flex:1;color:#eef1ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-prog{font-size:11.5px;font-weight:700;color:#8b96c8;background:rgba(120,140,255,.1);padding:4px 9px;border-radius:999px}
+.lp-scene{flex:1 1 auto;min-height:0}
+.lp-text{
+  flex:0 0 auto;padding:8px 16px 10px;font-size:13px;line-height:1.42;
+  color:#b9c2ef;text-align:center;min-height:42px;
+  display:flex;align-items:center;justify-content:center;
+}
+.movepad{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
+  padding:0 10px calc(10px + env(safe-area-inset-bottom));
+}
+.mbtn{
+  border:1px solid rgba(120,140,255,.2);border-radius:12px;
+  background:rgba(40,50,100,.65);color:#c9d2ff;
+  font-size:15px;font-weight:800;padding:11px 0;cursor:pointer;
+  transition:all .12s;touch-action:manipulation;
+}
+.mbtn:active{transform:scale(.93);background:rgba(80,100,200,.7)}
+.mbtn.hl{
+  background:linear-gradient(135deg,#7c5cff,#5b3fd6);
+  border-color:#a78bfa;color:#fff;
+  box-shadow:0 0 18px rgba(124,92,255,.65);
+  animation:pulse 1.1s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 14px rgba(124,92,255,.5)}50%{box-shadow:0 0 24px rgba(124,92,255,.9)}}
+.shake{animation:shk .32s}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
+
+/* ---------- TRAINER ---------- */
+.tr-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;flex-wrap:wrap}
+.tr-scramble{
+  flex:1 1 auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13px;font-weight:700;color:#b9c2ef;line-height:1.4;
+  background:rgba(120,140,255,.08);border:1px solid rgba(140,130,255,.16);
+  border-radius:12px;padding:9px 12px;min-height:40px;
+  display:flex;align-items:center;
+}
+.tr-timer{
+  flex:0 0 auto;margin:6px 12px;border-radius:22px;
+  background:rgba(20,26,55,.7);border:2px solid rgba(120,140,255,.18);
+  padding:20px 14px;text-align:center;cursor:pointer;
+  transition:background .16s,border-color .16s;touch-action:none;
+}
+.tr-timer.holding{border-color:#ffb020;background:rgba(60,45,15,.7)}
+.tr-timer.ready{border-color:#22c55e;background:rgba(20,60,35,.75);box-shadow:0 0 26px rgba(34,197,94,.35)}
+.tr-timer.running{border-color:#7c5cff;background:rgba(50,35,90,.75)}
+.tr-time{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:52px;font-weight:900;letter-spacing:-2px;color:#eef1ff;line-height:1;
+}
+.tr-hint{font-size:11.5px;color:#8b96c8;margin-top:8px;font-weight:700}
+.tr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 6px}
+.stat{
+  background:rgba(30,38,80,.6);border:1px solid rgba(120,140,255,.14);
+  border-radius:14px;padding:9px 6px;text-align:center;
+}
+.stat .sv{display:block;font-family:ui-monospace,monospace;font-size:17px;font-weight:900;color:#a78bfa}
+.stat .sl{display:block;font-size:10px;color:#7d88b8;margin-top:2px;font-weight:700}
+.sec-title{font-size:12px;font-weight:800;color:#8b96c8;text-transform:uppercase;letter-spacing:.8px;margin:14px 0 8px}
+.tr-sprint{padding:0 12px 16px}
+.sp-info{font-size:12px;color:#8b96c8;line-height:1.4;margin-bottom:10px}
+.sp-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.spbtn{
+  border:1px solid rgba(120,140,255,.2);border-radius:13px;
+  background:rgba(40,50,100,.65);color:#c9d2ff;
+  font-size:17px;font-weight:900;padding:15px 0;cursor:pointer;transition:all .12s;
+}
+.spbtn:active{transform:scale(.93)}
+.spbtn.hl{background:linear-gradient(135deg,#7c5cff,#5b3fd6);border-color:#a78bfa;color:#fff;box-shadow:0 0 18px rgba(124,92,255,.65)}
+.sp-bottom{display:flex;align-items:center;gap:10px}
+.sp-time{font-family:ui-monospace,monospace;font-size:20px;font-weight:900;color:#a78bfa;flex:1}
+
+/* ---------- SOLVER ---------- */
+.sv-view{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.sv-view[hidden]{display:none}
+.sv-head{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
+.sv-title{font-size:14px;font-weight:800;flex:1;color:#eef1ff}
+.sv-palette{display:flex;gap:7px;padding:0 12px 8px;flex-wrap:wrap}
+.pcolor{
+  width:38px;height:38px;border-radius:11px;border:2px solid rgba(255,255,255,.12);
+  cursor:pointer;transition:transform .12s,border-color .12s;padding:0;
+}
+.pcolor.sel{border-color:#a78bfa;transform:scale(1.1);box-shadow:0 0 14px rgba(167,139,250,.6)}
+#net{
+  flex:1 1 auto;display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-template-rows:repeat(3,1fr);
+  gap:5px;padding:0 12px;touch-action:none;min-height:0;
+  align-content:start;
+}
+#net{aspect-ratio:4/3;max-height:100%;}
+.nf{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px}
+.nf[data-face="U"]{grid-column:2;grid-row:1}
+.nf[data-face="L"]{grid-column:1;grid-row:2}
+.nf[data-face="F"]{grid-column:2;grid-row:2}
+.nf[data-face="R"]{grid-column:3;grid-row:2}
+.nf[data-face="B"]{grid-column:4;grid-row:2}
+.nf[data-face="D"]{grid-column:2;grid-row:3}
+.nc{border-radius:3px;background:#232a4d;border:1px solid rgba(120,140,255,.1)}
+.sv-actions{display:flex;gap:9px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.sv-actions .btn{flex:1}
+.sv-scene{flex:1 1 auto;min-height:0}
+.sv-desc{
+  flex:0 0 auto;padding:8px 16px 12px;font-size:13.5px;line-height:1.42;
+  color:#b9c2ef;text-align:center;min-height:46px;
+  display:flex;align-items:center;justify-content:center;
+}
+.sv-nav{display:flex;gap:9px;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.sv-nav .btn{flex:1}
+
+/* ---------- PROFILE ---------- */
+.pf-card{
+  background:linear-gradient(135deg,rgba(45,55,110,.55),rgba(25,32,70,.55));
+  border:1px solid rgba(120,140,255,.16);border-radius:18px;
+  padding:14px;margin-bottom:12px;
+}
+.pf-lvrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.pf-lvname{font-size:18px;font-weight:900;color:#c9bcff}
+.pf-lvxp{font-size:12px;font-weight:800;color:#8b96c8}
+.pf-bar{height:11px;border-radius:999px;background:rgba(10,14,35,.8);overflow:hidden}
+.pf-bar > div{height:100%;border-radius:999px;background:linear-gradient(90deg,#7c5cff,#a78bfa);transition:width .5s;box-shadow:0 0 14px rgba(124,92,255,.6)}
+.badge-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.badge{
+  display:flex;align-items:center;gap:9px;padding:10px;border-radius:14px;
+  background:rgba(30,38,80,.55);border:1px solid rgba(120,140,255,.14);opacity:.4;
+  transition:opacity .3s;
+}
+.badge.on{opacity:1;border-color:rgba(250,204,21,.45);background:linear-gradient(135deg,rgba(80,70,25,.6),rgba(40,35,15,.6))}
+.badge .bi{font-size:21px;flex:0 0 auto}
+.badge .bt{font-size:11.5px;font-weight:800;color:#eef1ff;line-height:1.25}
+.badge .bd{font-size:9.5px;color:#8b96c8;line-height:1.2;margin-top:2px}
+.stat-list{display:flex;flex-direction:column;gap:2px}
+.strow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(120,140,255,.08);font-size:13px}
+.strow:last-child{border-bottom:none}
+.strow .k{color:#8b96c8;font-weight:600}
+.strow .v{color:#eef1ff;font-weight:800;font-family:ui-monospace,monospace}
+
+/* ---------- MODAL / TOAST ---------- */
+#modal{
+  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(5,8,20,.72);backdrop-filter:blur(6px);z-index:100;padding:24px;
+}
+#modal.on{display:flex}
+.modal-box{
+  background:linear-gradient(135deg,#242e63,#151b3d);
+  border:1px solid rgba(167,139,250,.35);border-radius:22px;
+  padding:24px 22px;text-align:center;max-width:340px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+  animation:pop .28s cubic-bezier(.2,1.3,.4,1);
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-emoji{font-size:46px;margin-bottom:8px}
+.modal-title{font-size:19px;font-weight:900;color:#eef1ff;margin-bottom:6px}
+.modal-text{font-size:13px;color:#a7b0dd;line-height:1.45;margin-bottom:16px}
+.modal-box .btn{width:100%}
+#toast{
+  position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);
+  background:rgba(20,26,55,.96);border:1px solid rgba(140,130,255,.3);
+  color:#e8ecff;font-size:12.5px;font-weight:700;padding:11px 18px;border-radius:14px;
+  opacity:0;transition:all .25s;pointer-events:none;z-index:90;max-width:88vw;text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* spinner */
+.spin{width:20px;height:20px;border:2.5px solid rgba(167,139,250,.25);border-top-color:#a78bfa;border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="chip"><span class="em">🔥</span><span id="cStreak">0</span></div>
+    <div class="chip"><span class="em">⭐</span><span id="cXp">0</span></div>
+    <div class="chip" id="cLevelChip"><span id="cLevel">Новачок</span></div>
+  </header>
+
+  <main id="content">
+
+    <!-- ================= LESSONS ================= -->
+    <section class="screen active" id="s-lessons">
+      <div class="scroll" id="lessonList"></div>
+      <div class="lp-player" id="lessonPlayer" hidden>
+        <div class="lp-head">
+          <button class="back-btn" id="lessonBack">‹</button>
+          <div class="lp-title" id="lessonTitle"></div>
+          <div class="lp-prog" id="lessonProg"></div>
+        </div>
+        <div class="scene lp-scene" id="lessonScene"></div>
+        <div class="lp-text" id="lessonText"></div>
+        <div class="movepad" id="lessonPad"></div>
+      </div>
+    </section>
+
+    <!-- ================= TRAINER ================= -->
+    <section class="screen" id="s-trainer">
+      <div class="scroll" style="padding-bottom:0">
+        <div class="tr-top">
+          <div class="tr-scramble" id="trScramble">—</div>
+          <button class="mini-btn" id="trNewScramble">Новий</button>
+        </div>
+        <div class="tr-timer" id="trTimerArea">
+          <div class="tr-time" id="trTime">0.00</div>
+          <div class="tr-hint" id="trHint">Затисни і відпусти</div>
+        </div>
+        <div class="tr-stats">
+          <div class="stat"><span class="sv" id="trPB">—</span><span class="sl">Рекорд PB</span></div>
+          <div class="stat"><span class="sv" id="trAo5">—</span><span class="sl">Середнє Ao5</span></div>
+          <div class="stat"><span class="sv" id="trCount">0</span><span class="sl">Спроб</span></div>
+        </div>
+        <div class="tr-sprint">
+          <div class="sec-title">Спринт пальців</div>
+          <div class="sp-info">Натисни «Старт» і виконай 6 комбо «Піф-паф» (R U R' U') якомога швидше.</div>
+          <div class="sp-pad" id="spPad"></div>
+          <div class="sp-bottom">
+            <div class="sp-time" id="spTime">—</div>
+            <button class="btn" id="spStart">Старт</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SOLVER ================= -->
+    <section class="screen" id="s-solver">
+      <div class="sv-view" id="svInput">
+        <div class="sv-head">
+          <div class="sv-title">Розфарбуй свій кубик</div>
+        </div>
+        <div class="sv-palette" id="svPalette"></div>
+        <div id="net"></div>
+        <div class="sv-actions">
+          <button class="btn ghost" id="svReset">Очистити</button>
+          <button class="btn" id="svSolve">Скласти кубик</button>
+        </div>
+      </div>
+      <div class="sv-view" id="svOutput" hidden>
+        <div class="sv-head">
+          <button class="back-btn" id="svBack">‹</button>
+          <div class="sv-title" id="svStepTitle">Крок</div>
+        </div>
+        <div class="scene sv-scene" id="svScene"></div>
+        <div class="sv-desc" id="svDesc"></div>
+        <div class="sv-nav">
+          <button class="btn ghost" id="svPrev">Назад</button>
+          <button class="btn" id="svNext">Далі</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section class="screen" id="s-profile">
+      <div class="scroll">
+        <div class="pf-card">
+          <div class="pf-lvrow">
+            <div class="pf-lvname" id="pfLevel">Новачок</div>
+            <div class="pf-lvxp" id="pfXp">0 XP</div>
+          </div>
+          <div class="pf-bar"><div id="pfBar" style="width:0%"></div></div>
+        </div>
+        <div class="pf-card">
+          <div class="sec-title" style="margin-top:0">Нагороди</div>
+          <div class="badge-grid" id="badgeGrid"></div>
+        </div>
+        <div class="pf-card">
+          <div class="sec-title" style="margin-top:0">Статистика</div>
+          <div class="stat-list" id="statList"></div>
+        </div>
+        <div style="text-align:center;padding:6px 0 20px">
+          <button class="btn ghost small" id="pfReset">Скинути прогрес</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav id="tabbar">
+    <button class="tab active" data-screen="lessons"><span class="ti">📚</span><span>Уроки</span></button>
+    <button class="tab" data-screen="trainer"><span class="ti">⏱️</span><span>Тренажер</span></button>
+    <button class="tab" data-screen="solver"><span class="ti">🧩</span><span>Розв'язувач</span></button>
+    <button class="tab" data-screen="profile"><span class="ti">🏆</span><span>Профіль</span></button>
+  </nav>
+</div>
+
+<div id="modal"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   УТИЛІТИ
+============================================================ */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+function rotX(deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [1,0,0, 0,c,-s, 0,s,c];}
+function rotY(deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [c,0,s, 0,1,0, -s,0,c];}
+function rotZ(deg){const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [c,-s,0, s,c,0, 0,0,1];}
+function matMul(a,b){
+  const r=new Array(9);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)
+    r[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];
+  return r;
+}
+function matVec(m,v){
+  return [m[0]*v[0]+m[1]*v[1]+m[2]*v[2],
+          m[3]*v[0]+m[4]*v[1]+m[5]*v[2],
+          m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+
+const VIEW_M = matMul(rotX(-24), rotY(-38));
+
+/* ============================================================
+   ЗВУК ТА ВІБРАЦІЯ
+============================================================ */
+let audioCtx = null;
+function initAudio(){
+  if(audioCtx) return;
+  try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+}
+function beep(freq,dur,type,gain){
+  if(!audioCtx) return;
+  try{
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(gain||0.07, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function clickSound(){ beep(760,0.05,'square',0.035); }
+function winSound(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.18,'triangle',0.075), i*95)); }
+function errSound(){ beep(180,0.14,'sawtooth',0.05); }
+function vibrate(ms){ if(navigator.vibrate) try{navigator.vibrate(ms);}catch(e){} }
+
+/* ============================================================
+   ЗБЕРЕЖЕННЯ ПРОГРЕСУ
+============================================================ */
+const STORE_KEY = 'rubik_trainer_v1';
+let state = {
+  xp:0, streak:0, lastActive:'',
+  lessons:{}, badges:{},
+  times:[], pb:null, sprintBest:null,
+  totalMoves:0, pifPaf:0
+};
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const o=JSON.parse(raw); state = Object.assign(state, o); }
+  }catch(e){}
+}
+function saveState(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+const LEVELS = [
+  {xp:0,    name:'Новачок'},
+  {xp:120,  name:'Учень'},
+  {xp:350,  name:'Практик'},
+  {xp:700,  name:'Спідкубер'},
+  {xp:1200, name:'Майстер'},
+  {xp:1900, name:'Гросмейстер'},
+  {xp:2800, name:'Чемпіон світу'}
+];
+function getLevel(xp){
+  let cur = LEVELS[0], next = LEVELS[1];
+  for(let i=0;i<LEVELS.length;i++){
+    if(xp >= LEVELS[i].xp){ cur = LEVELS[i]; next = LEVELS[i+1] || null; }
+  }
+  return {cur, next};
+}
+
+const BADGES = [
+  {id:'first_cross', icon:'✚',  name:'Перший хрест',      desc:'Пройди урок «Білий хрест»'},
+  {id:'pif_paf',     icon:'⚡',  name:'Майстер Піф-пафу',  desc:'100 ходів R U R\' U\''},
+  {id:'sub60',       icon:'⏱️', name:'Зібрано за хвилину', desc:'Результат менше 60 с'},
+  {id:'sub30',       icon:'🚀', name:'Зібрано за 30 с',   desc:'Результат менше 30 с'},
+  {id:'streak7',     icon:'🔥', name:'7 днів без пропусків', desc:'Займайся 7 днів підряд'}
+];
+
+function awardBadge(id){
+  if(state.badges[id]) return false;
+  state.badges[id] = true;
+  saveState();
+  const b = BADGES.find(x=>x.id===id);
+  if(b){
+    setTimeout(()=>{
+      showToast(`🏅 Нова нагорода: ${b.name}`);
+      winSound();
+    }, 400);
+  }
+  return true;
+}
+
+function addXP(n){
+  state.xp += n;
+  saveState();
+  updateHUD();
+  renderProfile();
+}
+
+function updateHUD(){
+  $('cStreak').textContent = state.streak;
+  $('cXp').textContent = state.xp;
+  $('cLevel').textContent = getLevel(state.xp).cur.name;
+}
+
+function checkStreak(){
+  const today = new Date().toISOString().slice(0,10);
+  if(state.lastActive === today) return;
+  const yest = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(state.lastActive === yest) state.streak = (state.streak||0)+1;
+  else state.streak = 1;
+  state.lastActive = today;
+  saveState();
+  updateHUD();
+  renderProfile();
+  if(state.streak >= 7) awardBadge('streak7');
+}
+
+/* ============================================================
+   TOAST / MODAL
+============================================================ */
+let toastT = null;
+function showToast(msg, ms){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('on'), ms||2200);
+}
+function showModal(emoji,title,text,btnText,cb){
+  const box = $('modalBox');
+  box.innerHTML = '';
+  const e = document.createElement('div'); e.className='modal-emoji'; e.textContent=emoji||'🎉';
+  const h = document.createElement('div'); h.className='modal-title'; h.textContent=title||'';
+  const p = document.createElement('div'); p.className='modal-text'; p.textContent=text||'';
+  const b = document.createElement('button'); b.className='btn'; b.textContent=btnText||'Гаразд';
+  box.appendChild(e); box.appendChild(h); box.appendChild(p); box.appendChild(b);
+  $('modal').classList.add('on');
+  b.onclick = ()=>{ $('modal').classList.remove('on'); if(cb) cb(); };
+}
+
+/* ============================================================
+   3D КУБИК
+============================================================ */
+const MOVE_DEF = {
+  'U':{axis:1,layer:-1,dir:-1}, "U'":{axis:1,layer:-1,dir:1}, 'U2':{axis:1,layer:-1,dir:2},
+  'D':{axis:1,layer:1,dir:1},   "D'":{axis:1,layer:1,dir:-1}, 'D2':{axis:1,layer:1,dir:2},
+  'R':{axis:0,layer:1,dir:1},   "R'":{axis:0,layer:1,dir:-1}, 'R2':{axis:0,layer:1,dir:2},
+  'L':{axis:0,layer:-1,dir:-1}, "L'":{axis:0,layer:-1,dir:1}, 'L2':{axis:0,layer:-1,dir:2},
+  'F':{axis:2,layer:1,dir:1},   "F'":{axis:2,layer:1,dir:-1}, 'F2':{axis:2,layer:1,dir:2},
+  'B':{axis:2,layer:-1,dir:-1}, "B'":{axis:2,layer:-1,dir:1}, 'B2':{axis:2,layer:-1,dir:2}
+};
+const FACE_OF = {'1,0,0':'R','-1,0,0':'L','0,1,0':'D','0,-1,0':'U','0,0,1':'F','0,0,-1':'B'};
+
+function moveMatrix(axis, dir){
+  if(dir === 2){
+    if(axis===0) return [1,0,0, 0,-1,0, 0,0,-1];
+    if(axis===1) return [-1,0,0, 0,1,0, 0,0,-1];
+    return [-1,0,0, 0,-1,0, 0,0,1];
+  }
+  const s = dir, c = 0;
+  if(axis===0) return [1,0,0, 0,c,-s, 0,s,c];
+  if(axis===1) return [c,0,s, 0,1,0, -s,0,c];
+  return [c,-s,0, s,c,0, 0,0,1];
+}
+
+class Cube3D {
+  constructor(container){
+    this.container = container;
+    this.size = 0;
+    this.cubies = [];
+    this.cubeEl = null;
+    this.queue = Promise.resolve();
+    this.onMove = null;
+    this.initial = null;
+    this._attachSwipe();
+  }
+
+  measure(){
+    const r = this.container.getBoundingClientRect();
+    if(r.width < 10 || r.height < 10) return 0;
+    const s = Math.floor(Math.min(r.width, r.height) / 3.7);
+    return Math.max(20, Math.min(96, s));
+  }
+
+  build(size){
+    this.size = size;
+    const S = size;
+    this.container.innerHTML = '';
+    const cubeEl = document.createElement('div');
+    cubeEl.className = 'cube';
+    this.container.appendChild(cubeEl);
+    this.cubeEl = cubeEl;
+    this.cubies = [];
+
+    const DIRS = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+    const FT = {
+      '1,0,0':  `rotateY(90deg) translateZ(${S/2}px)`,
+      '-1,0,0': `rotateY(-90deg) translateZ(${S/2}px)`,
+      '0,1,0':  `rotateX(-90deg) translateZ(${S/2}px)`,
+      '0,-1,0': `rotateX(90deg) translateZ(${S/2}px)`,
+      '0,0,1':  `translateZ(${S/2}px)`,
+      '0,0,-1': `rotateY(180deg) translateZ(${S/2}px)`
+    };
+    const DC = {
+      '1,0,0':'#c41e3a', '-1,0,0':'#ff8000',
+      '0,1,0':'#ffd500', '0,-1,0':'#f2f2f2',
+      '0,0,1':'#00a651', '0,0,-1':'#0051ba'
+    };
+
+    for(let x=-1;x<=1;x++) for(let y=-1;y<=1;y++) for(let z=-1;z<=1;z++){
+      if(!x && !y && !z) continue;
+      const ci = this.cubies.length;
+      const holder = document.createElement('div');
+      holder.className = 'holder';
+      holder.style.cssText = `width:${S}px;height:${S}px;margin-left:${-S/2}px;margin-top:${-S/2}px;`;
+      const inner = document.createElement('div');
+      inner.className = 'cubie';
+      inner.style.cssText = `width:${S}px;height:${S}px;`;
+
+      for(const d of DIRS){
+        if(d[0]*x + d[1]*y + d[2]*z <= 0) continue;
+        const k = d.join(',');
+        const f = document.createElement('div');
+        f.className = 'face';
+        f.style.cssText = `width:${S}px;height:${S}px;transform:${FT[k]};--c:${DC[k]};`;
+        f.dataset.ci = ci;
+        f.dataset.dk = k;
+        inner.appendChild(f);
+      }
+      holder.appendChild(inner);
+      cubeEl.appendChild(holder);
+      this.cubies.push({ pos:[x,y,z], orient:[1,0,0,0,1,0,0,0,1], holder, inner });
+    }
+    this.initial = this.getState();
+    this.render();
+  }
+
+  resize(){
+    const s = this.measure();
+    if(s < 10) return false;
+    if(s === this.size && this.cubies.length) return true;
+    const old = this.cubies.length ? this.getState() : null;
+    this.build(s);
+    if(old) this.setState(old);
+    return true;
+  }
+
+  getState(){
+    return this.cubies.map(c => ({pos:c.pos.slice(), orient:c.orient.slice()}));
+  }
+  setState(st){
+    if(!st) return;
+    this.cubies.forEach((c,i)=>{
+      if(!st[i]) return;
+      c.pos = st[i].pos.slice();
+      c.orient = st[i].orient.slice();
+    });
+    this.render();
+  }
+  reset(){ if(this.initial) this.setState(this.initial); }
+
+  render(){
+    const S = this.size;
+    for(const c of this.cubies){
+      const [x,y,z] = c.pos;
+      c.holder.style.transform = `translate3d(${x*S}px,${y*S}px,${z*S}px)`;
+      const o = c.orient;
+      c.inner.style.transform =
+        `matrix3d(${o[0]},${o[3]},${o[6]},0,${o[1]},${o[4]},${o[7]},0,${o[2]},${o[5]},${o[8]},0,0,0,0,1)`;
+    }
+  }
+
+  applyMove(name, animate, duration){
+    const mv = MOVE_DEF[name];
+    if(!mv) return Promise.resolve();
+    const ai = mv.axis;
+    const affected = this.cubies.filter(c => c.pos[ai] === mv.layer);
+    const R = moveMatrix(ai, mv.dir);
+    const S = this.size;
+
+    const bake = () => {
+      for(const c of affected){
+        c.pos = matVec(R, c.pos);
+        c.orient = matMul(R, c.orient);
+      }
+      this.render();
+    };
+
+    if(!animate){ bake(); return Promise.resolve(); }
+
+    duration = duration || 165;
+    const cssAxis = ['X','Y','Z'][ai];
+    const angle = 90 * mv.dir;
+
+    return new Promise(resolve => {
+      for(const c of affected){
+        c.holder.style.transition = 'none';
+        c.holder.style.transform =
+          `rotate${cssAxis}(0deg) translate3d(${c.pos[0]*S}px,${c.pos[1]*S}px,${c.pos[2]*S}px)`;
+      }
+      void this.cubeEl.offsetWidth;
+      for(const c of affected){
+        c.holder.style.transition = `transform ${duration}ms cubic-bezier(.3,.95,.4,1)`;
+        c.holder.style.transform =
+          `rotate${cssAxis}(${angle}deg) translate3d(${c.pos[0]*S}px,${c.pos[1]*S}px,${c.pos[2]*S}px)`;
+      }
+      setTimeout(()=>{
+        for(const c of affected) c.holder.style.transition = 'none';
+        bake();
+        resolve();
+      }, duration + 18);
+    });
+  }
+
+  doMove(name, animate, duration){
+    this.queue = this.queue.then(()=>this.applyMove(name, animate, duration));
+    return this.queue;
+  }
+
+  doMoves(list, animate, duration){
+    for(const m of list) this.doMove(m, animate, duration);
+    return this.queue;
+  }
+
+  _attachSwipe(){
+    const el = this.container;
+    let sx=0, sy=0, startEl=null, active=false;
+    el.addEventListener('touchstart', e=>{
+      if(e.touches.length !== 1) return;
+      const t = e.touches[0];
+      sx = t.clientX; sy = t.clientY;
+      startEl = document.elementFromPoint(sx, sy);
+      active = true;
+    }, {passive:true});
+    el.addEventListener('touchend', e=>{
+      if(!active) return;
+      active = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if(Math.hypot(dx,dy) < 22) return;
+      const mv = this._swipeToMove(startEl, dx, dy);
+      if(mv && this.onMove) this.onMove(mv);
+    }, {passive:true});
+    el.addEventListener('touchcancel', ()=>{ active = false; }, {passive:true});
+  }
+
+  _swipeToMove(el, dx, dy){
+    if(!el || el.dataset.ci === undefined || !el.dataset.dk) return null;
+    const ci = +el.dataset.ci;
+    const dk = el.dataset.dk.split(',').map(Number);
+    const c = this.cubies[ci];
+    if(!c) return null;
+    const n = matVec(c.orient, dk);
+    let best = 1, bestScore = -Infinity;
+    for(const s of [1,-1]){
+      const v = cross(n, c.pos).map(x=>x*s);
+      const sv = matVec(VIEW_M, v);
+      const sc = sv[0]*dx + sv[1]*dy;
+      if(sc > bestScore){ bestScore = sc; best = s; }
+    }
+    const key = n.map(Math.round).join(',');
+    const base = FACE_OF[key];
+    if(!base) return null;
+    return best > 0 ? base : base + "'";
+  }
+}
+
+/* ============================================================
+   УРОКИ
+============================================================ */
+function rep(arr, n){ const r=[]; for(let i=0;i<n;i++) r.push(...arr); return r; }
+const PIF = ['R','U',"R'","U'"];
+
+const LESSONS = [
+  {
+    id:'L1', icon:'🔄', title:'Мова обертань', sub:'Комбо «Піф-паф»',
+    steps:[
+      { text:'R — поверни праву грань за годинниковою стрілкою.', moves:['R'] },
+      { text:"R' — права грань проти годинникової стрілки.", moves:["R'"] },
+      { text:'U — поверни верхню грань за годинниковою стрілкою.', moves:['U'] },
+      { text:"U' — верхня грань проти годинникової стрілки.", moves:["U'"] },
+      { text:'Комбо «Піф-паф»: R U R\' U\'. Виконай його!', moves:['R','U',"R'","U'"] },
+      { text:'Повтори «Піф-паф» ще 5 разів — і кубик повернеться до зібраного стану!',
+        moves: rep(PIF, 5) }
+    ]
+  },
+  {
+    id:'L2', icon:'✚', title:'Білий хрест', sub:'Орієнтація ребер',
+    steps:[
+      { text:'Алгоритм F R U R\' U\' F\' перевертає ребра верхнього шару. Виконай його.',
+        moves:['F','R','U',"R'","U'","F'"] },
+      { text:'Повтори той самий алгоритм ще раз.', moves:['F','R','U',"R'","U'","F'"] },
+      { text:'А тепер у зворотному напрямку: F U R U\' R\' F\'.',
+        moves:['F','U','R',"U'","R'","F'"] }
+    ]
+  },
+  {
+    id:'L3', icon:'⬜', title:'Білі кути', sub:'Перший шар',
+    steps:[
+      { text:"Класична вставка кута: R' D' R D. Виконай один раз.",
+        moves:["R'","D'",'R','D'] },
+      { text:'Повтори ще 2 рази — кут стане на своє місце.',
+        moves: rep(["R'","D'",'R','D'], 2) },
+      { text:'А тепер протилежний варіант: R D R\' D\'.',
+        moves:['R','D',"R'","D'"] }
+    ]
+  },
+  {
+    id:'L4', icon:'🔷', title:'Другий шар', sub:'Вставка ребер',
+    steps:[
+      { text:"Вставка ребра вправо: U R U' R' U' F' U F.",
+        moves:['U','R',"U'","R'","U'","F'",'U','F'] },
+      { text:"Вставка ребра вліво: U' L' U L U F U' F'.",
+        moves:["U'","L'",'U','L','U','F',"U'","F'"] },
+      { text:'Ще раз вправо для закріплення.',
+        moves:['U','R',"U'","R'","U'","F'",'U','F'] }
+    ]
+  },
+  {
+    id:'L5', icon:'🟨', title:'Жовтий хрест', sub:'Верхній шар',
+    steps:[
+      { text:'Жовтий хрест: F R U R\' U\' F\'.',
+        moves:['F','R','U',"R'","U'","F'"] },
+      { text:'Сані (OLL): R U R\' U R U2 R\'.',
+        moves:['R','U',"R'",'U','R','U2',"R'"] },
+      { text:'Перестановка кутів: U R U\' L\' U R\' U\' L.',
+        moves:['U','R',"U'","L'",'U',"R'","U'",'L'] },
+      { text:'Перестановка ребер: R U\' R U R U R U\' R\' U\' R2.',
+        moves:['R',"U'",'R','U','R','U','R',"U'","R'","U'",'R2'] }
+    ]
+  },
+  {
+    id:'L6', icon:'🚀', title:'Фрідріх (CFOP)', sub:'Секрети швидкості',
+    steps:[
+      { text:'F2L-пара: R U R\' U\' — основа швидкісної збірки.',
+        moves:['R','U',"R'","U'"] },
+      { text:'OLL «Сані»: R U R\' U R U2 R\'.',
+        moves:['R','U',"R'",'U','R','U2',"R'"] },
+      { text:'PLL T-перм: R U R\' U\' R\' F R2 U\' R\' U\' R U R\' F\'.',
+        moves:['R','U',"R'","U'","R'",'F','R2',"U'","R'","U'",'R','U',"R'","F'"] },
+      { text:'PLL Ua-перм: R U\' R U R U R U\' R\' U\' R2.',
+        moves:['R',"U'",'R','U','R','U','R',"U'","R'","U'",'R2'] }
+    ]
+  }
+];
+
+let lessonCube = null;
+let lState = { lesson:null, stepIdx:0, moveIdx:0 };
+
+function renderLessonList(){
+  const box = $('lessonList');
+  box.innerHTML = '';
+  LESSONS.forEach(ls => {
+    const done = !!state.lessons[ls.id];
+    const card = document.createElement('div');
+    card.className = 'lcard' + (done ? ' done' : '');
+    card.innerHTML =
+      `<div class="lcard-ico">${ls.icon}</div>
+       <div class="lcard-body">
+         <div class="lcard-title">${ls.title}</div>
+         <div class="lcard-sub">${ls.sub} · ${ls.steps.length} кроків</div>
+       </div>
+       <div class="lcard-status">${done ? '✓' : '▶'}</div>`;
+    card.onclick = ()=>openLesson(ls);
+    box.appendChild(card);
+  });
+}
+
+function openLesson(ls){
+  lState = { lesson:ls, stepIdx:0, moveIdx:0 };
+  $('lessonList').style.display = 'none';
+  $('lessonPlayer').hidden = false;
+  $('lessonTitle').textContent = ls.title + ' — ' + ls.sub;
+  buildMovePad();
+  requestAnimationFrame(()=>{
+    if(!lessonCube){
+      lessonCube = new Cube3D($('lessonScene'));
+      lessonCube.onMove = onPadMove;
+    }
+    lessonCube.resize();
+    lessonCube.reset();
+    startStep();
+  });
+}
+
+function closeLesson(){
+  $('lessonList').style.display = '';
+  $('lessonPlayer').hidden = true;
+  renderLessonList();
+}
+
+function buildMovePad(){
+  const pad = $('lessonPad');
+  if(pad.children.length) return;
+  const moves = ['R','U','F','L','D','B',"R'","U'","F'","L'","D'","B'"];
+  for(const m of moves){
+    const b = document.createElement('button');
+    b.className = 'mbtn';
+    b.textContent = m;
+    b.dataset.move = m;
+    b.onclick = ()=>{ initAudio(); onPadMove(m); };
+    pad.appendChild(b);
+  }
+}
+
+function startStep(){
+  const ls = lState.lesson;
+  if(!ls) return;
+  const st = ls.steps[lState.stepIdx];
+  lState.moveIdx = 0;
+  $('lessonText').textContent = st.text;
+  $('lessonProg').textContent = `Крок ${lState.stepIdx+1}/${ls.steps.length}`;
+  updateLessonHighlight();
+}
+
+function updateLessonHighlight(){
+  const st = lState.lesson.steps[lState.stepIdx];
+  const req = st.moves[lState.moveIdx];
+  document.querySelectorAll('#lessonPad .mbtn').forEach(b=>{
+    b.classList.toggle('hl', b.dataset.move === req);
+  });
+}
+
+function onPadMove(m){
+  if(!lessonCube || !lState.lesson) return;
+  const st = lState.lesson.steps[lState.stepIdx];
+  const req = st.moves[lState.moveIdx];
+  if(m !== req){
+    vibrate(35);
+    errSound();
+    const pad = $('lessonPad');
+    pad.classList.add('shake');
+    setTimeout(()=>pad.classList.remove('shake'), 340);
+    return;
+  }
+  clickSound();
+  vibrate(8);
+  lessonCube.doMove(m, true, 150);
+  state.totalMoves++;
+  if(PIF.includes(m) && st.moves.length >= 4){
+    // наближено рахуємо "піф-пафи"
+  }
+  lState.moveIdx++;
+  if(lState.moveIdx >= st.moves.length){
+    lState.stepIdx++;
+    if(lState.stepIdx >= lState.lesson.steps.length){
+      finishLesson();
+    } else {
+      setTimeout(startStep, 260);
+    }
+  } else {
+    updateLessonHighlight();
+  }
+  // рахуємо піф-пафи
+  if(lState.moveIdx % 4 === 0){
+    state.pifPaf = (state.pifPaf||0) + 1;
+    if(state.pifPaf >= 100) awardBadge('pif_paf');
+  }
+  saveState();
+}
+
+function finishLesson(){
+  const ls = lState.lesson;
+  const wasDone = !!state.lessons[ls.id];
+  state.lessons[ls.id] = true;
+  saveState();
+
+  if(ls.id === 'L2') awardBadge('first_cross');
+
+  const gain = wasDone ? 10 : 40;
+  addXP(gain);
+  checkStreak();
+  winSound();
+  vibrate([15,40,25]);
+
+  setTimeout(()=>{
+    showModal('🎉', 'Урок пройдено!',
+      `«${ls.title}» — завершено. +${gain} XP`,
+      'До списку уроків',
+      ()=>{
+        if(lessonCube) lessonCube.reset();
+        closeLesson();
+      });
+  }, 380);
+}
+
+$('lessonBack').onclick = ()=>{
+  if(lessonCube) lessonCube.reset();
+  closeLesson();
+};
+
+/* ============================================================
+   ТРЕНАЖЕР ШВИДКОСТІ
+============================================================ */
+const OPP = {U:'D',D:'U',L:'R',R:'L',F:'B',B:'F'};
+const AXIS = {U:'y',D:'y',L:'x',R:'x',F:'z',B:'z'};
+
+function genScramble(n){
+  n = n || 20;
+  const faces = ['U','D','L','R','F','B'];
+  const suf = ['', "'", '2'];
+  const out = [];
+  let lastAxis = '';
+  for(let i=0;i<n;i++){
+    let f;
+    let guard = 0;
+    do { f = faces[Math.floor(Math.random()*6)]; guard++; }
+    while(AXIS[f] === lastAxis && guard < 40);
+    lastAxis = AXIS[f];
+    out.push(f + suf[Math.floor(Math.random()*3)]);
+  }
+  return out.join(' ');
+}
+
+function fmtTime(sec){
+  if(sec == null) return '—';
+  if(sec >= 60){
+    const m = Math.floor(sec/60);
+    const s = sec - m*60;
+    return m + ':' + (s<10?'0':'') + s.toFixed(2);
+  }
+  return sec.toFixed(2);
+}
+
+let tState = 'idle';
+let tHoldTimer = null;
+let tStart = 0;
+let tRaf = null;
+
+const ta = $('trTimerArea');
+
+function timerPointerDown(e){
+  e.preventDefault();
+  initAudio();
+  if(tState === 'running'){
+    stopTimer();
+    return;
+  }
+  if(tState === 'idle'){
+    tState = 'holding';
+    ta.classList.add('holding');
+    $('trHint').textContent = 'Тримай...';
+    tHoldTimer = setTimeout(()=>{
+      if(tState === 'holding'){
+        tState = 'ready';
+        ta.classList.remove('holding');
+        ta.classList.add('ready');
+        $('trHint').textContent = 'Відпусти!';
+        vibrate(18);
+        beep(660, 0.08, 'sine', 0.05);
+      }
+    }, 260);
+  }
+}
+
+function timerPointerUp(e){
+  if(tState === 'holding'){
+    clearTimeout(tHoldTimer);
+    tState = 'idle';
+    ta.classList.remove('holding');
+    $('trHint').textContent = 'Затисни і відпусти';
+  } else if(tState === 'ready'){
+    startTimer();
+  }
+}
+
+function startTimer(){
+  tState = 'running';
+  ta.classList.remove('ready','holding');
+  ta.classList.add('running');
+  $('trHint').textContent = 'Торкнись, щоб зупинити';
+  tStart = performance.now();
+  beep(880, 0.06, 'square', 0.04);
+  tickTimer();
+}
+
+function tickTimer(){
+  const el = $('trTime');
+  el.textContent = fmtTime((performance.now() - tStart)/1000);
+  tRaf = requestAnimationFrame(tickTimer);
+}
+
+function stopTimer(){
+  cancelAnimationFrame(tRaf);
+  const t = (performance.now() - tStart)/1000;
+  tState = 'idle';
+  ta.classList.remove('running');
+  $('trHint').textContent = 'Затисни і відпусти';
+  $('trTime').textContent = fmtTime(t);
+  recordTime(t);
+}
+
+ta.addEventListener('pointerdown', timerPointerDown);
+ta.addEventListener('pointerup', timerPointerUp);
+ta.addEventListener('pointercancel', ()=>{
+  if(tState === 'holding' || tState === 'ready'){
+    clearTimeout(tHoldTimer);
+    tState = 'idle';
+    ta.classList.remove('holding','ready');
+    $('trHint').textContent = 'Затисни і відпусти';
+  }
+});
+
+function recordTime(t){
+  state.times.push(t);
+  if(state.times.length > 100) state.times.shift();
+
+  let isPB = false;
+  if(state.pb == null || t < state.pb){
+    state.pb = t;
+    isPB = true;
+  }
+  if(t < 60) awardBadge('sub60');
+  if(t < 30) awardBadge('sub30');
+
+  addXP(12);
+  checkStreak();
+  saveState();
+  updateTrainerStats();
+
+  if(isPB){
+    winSound();
+    showToast('🏆 Новий рекорд: ' + fmtTime(t));
+  } else {
+    clickSound();
+  }
+}
+
+function calcAo5(times){
+  if(times.length < 5) return null;
+  const last5 = times.slice(-5);
+  const s = [...last5].sort((a,b)=>a-b);
+  const trim = s.slice(1,4);
+  return trim.reduce((a,b)=>a+b,0)/3;
+}
+
+function updateTrainerStats(){
+  $('trPB').textContent = state.pb != null ? fmtTime(state.pb) : '—';
+  const ao5 = calcAo5(state.times);
+  $('trAo5').textContent = ao5 != null ? fmtTime(ao5) : '—';
+  $('trCount').textContent = state.times.length;
+}
+
+function newScramble(){
+  $('trScramble').textContent = genScramble(20);
+  $('trTime').textContent = '0.00';
+  tState = 'idle';
+  ta.classList.remove('holding','ready','running');
+  $('trHint').textContent = 'Затисни і відпусти';
+  clickSound();
+}
+
+$('trNewScramble').onclick = newScramble;
+
+/* ---------- СПРИНТ ПАЛЬЦІВ ---------- */
+const SPRINT_SEQ = rep(['R','U',"R'","U'"], 6);
+let sprintIdx = -1;
+let sprintStart = 0;
+let sprintRaf = null;
+
+function buildSprintPad(){
+  const pad = $('spPad');
+  pad.innerHTML = '';
+  const moves = ['R','U',"R'","U'"];
+  for(const m of moves){
+    const b = document.createElement('button');
+    b.className = 'spbtn';
+    b.textContent = m;
+    b.dataset.move = m;
+    b.onclick = ()=>sprintTap(m);
+    pad.appendChild(b);
+  }
+}
+
+function sprintTap(m){
+  if(sprintIdx < 0) return;
+  if(m !== SPRINT_SEQ[sprintIdx]){ vibrate(30); errSound(); return; }
+  clickSound();
+  vibrate(6);
+  sprintIdx++;
+  if(sprintIdx >= SPRINT_SEQ.length){
+    finishSprint();
+    return;
+  }
+  updateSprintHighlight();
+}
+
+function updateSprintHighlight(){
+  const req = SPRINT_SEQ[sprintIdx];
+  document.querySelectorAll('#spPad .spbtn').forEach(b=>{
+    b.classList.toggle('hl', b.dataset.move === req);
+  });
+}
+
+function startSprint(){
+  sprintIdx = 0;
+  sprintStart = performance.now();
+  $('spStart').textContent = '...';
+  $('spTime').textContent = '0.00';
+  updateSprintHighlight();
+  tickSprint();
+}
+
+function tickSprint(){
+  $('spTime').textContent = ((performance.now()-sprintStart)/1000).toFixed(2);
+  sprintRaf = requestAnimationFrame(tickSprint);
+}
+
+function finishSprint(){
+  cancelAnimationFrame(sprintRaf);
+  const t = (performance.now()-sprintStart)/1000;
+  sprintIdx = -1;
+  $('spTime').textContent = t.toFixed(2) + ' с';
+  $('spStart').textContent = 'Ще раз';
+  document.querySelectorAll('#spPad .spbtn').forEach(b=>b.classList.remove('hl'));
+
+  let isBest = false;
+  if(state.sprintBest == null || t < state.sprintBest){
+    state.sprintBest = t;
+    isBest = true;
+  }
+  addXP(15);
+  checkStreak();
+  saveState();
+  updateProfileStats();
+  winSound();
+  if(isBest) showToast('⚡ Новий рекорд спринту: ' + t.toFixed(2) + ' с');
+}
+
+$('spStart').onclick = ()=>{
+  initAudio();
+  if(sprintIdx >= 0) return;
+  startSprint();
+};
+
+/* ============================================================
+   РОЗВ'ЯЗУВАЧ
+============================================================ */
+const PALETTE = [
+  {id:'w', hex:'#f2f2f2', name:'Білий'},
+  {id:'y', hex:'#ffd500', name:'Жовтий'},
+  {id:'g', hex:'#00a651', name:'Зелений'},
+  {id:'b', hex:'#0051ba', name:'Синій'},
+  {id:'r', hex:'#c41e3a', name:'Червоний'},
+  {id:'o', hex:'#ff8000', name:'Помаранчевий'}
+];
+const NET_FACES = ['U','L','F','R','B','D'];
+const DEFAULT_CENTERS = {U:'w', L:'o', F:'g', R:'r', B:'b', D:'y'};
+let netState = {};
+let currentColor = 'w';
+
+function colorHex(id){
+  const c = PALETTE.find(p=>p.id===id);
+  return c ? c.hex : '#232a4d';
+}
+
+function initNet(){
+  NET_FACES.forEach(f=>{ netState[f] = new Array(9).fill(null); });
+  buildNet();
+  buildPalette();
+  resetNet(true);
+}
+
+function buildNet(){
+  const net = $('net');
+  net.innerHTML = '';
+  for(const f of NET_FACES){
+    const d = document.createElement('div');
+    d.className = 'nf';
+    d.dataset.face = f;
+    for(let i=0;i<9;i++){
+      const c = document.createElement('div');
+      c.className = 'nc';
+      c.dataset.face = f;
+      c.dataset.idx = i;
+      c.style.background = '#232a4d';
+      d.appendChild(c);
+    }
+    net.appendChild(d);
+  }
+}
+
+function buildPalette(){
+  const pal = $('svPalette');
+  pal.innerHTML = '';
+  for(const c of PALETTE){
+    const b = document.createElement('button');
+    b.className = 'pcolor' + (c.id === currentColor ? ' sel' : '');
+    b.style.background = c.hex;
+    b.dataset.color = c.id;
+    b.title = c.name;
+    b.onclick = ()=>{
+      currentColor = c.id;
+      document.querySelectorAll('.pcolor').forEach(x=>x.classList.toggle('sel', x.dataset.color === c.id));
+      clickSound();
+    };
+    pal.appendChild(b);
+  }
+}
+
+function resetNet(centersOnly){
+  NET_FACES.forEach(f=>{ netState[f] = new Array(9).fill(null); });
+  NET_FACES.forEach(f=>{ netState[f][4] = DEFAULT_CENTERS[f]; });
+  refreshNet();
+}
+
+function refreshNet(){
+  document.querySelectorAll('.nc').forEach(cell=>{
+    const f = cell.dataset.face, i = +cell.dataset.idx;
+    const col = netState[f][i];
+    cell.style.background = col ? colorHex(col) : '#232a4d';
+    if(col) cell.style.borderColor = 'rgba(255,255,255,.18)';
+    else cell.style.borderColor = 'rgba(120,140,255,.1)';
+  });
+}
+
+let netPainting = false;
+const netEl = $('net');
+
+netEl.addEventListener('pointerdown', e=>{
+  const c = e.target.closest('.nc');
+  if(!c) return;
+  initAudio();
+  netPainting = true;
+  paintCell(c);
+  e.preventDefault();
+});
+netEl.addEventListener('pointermove', e=>{
+  if(!netPainting) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if(el && el.classList && el.classList.contains('nc')) paintCell(el);
+});
+document.addEventListener('pointerup', ()=>{ netPainting = false; });
+document.addEventListener('pointercancel', ()=>{ netPainting = false; });
+
+function paintCell(cell){
+  const f = cell.dataset.face, i = +cell.dataset.idx;
+  if(netState[f][i] === currentColor) return;
+  netState[f][i] = currentColor;
+  refreshNet();
+  vibrate(5);
+}
+
+$('svReset').onclick = ()=>{
+  resetNet(true);
+  showToast('Кубик очищено — центри вже стоять.');
+  clickSound();
+};
+
+/* ---------- ЗАВАНТАЖЕННЯ БІБЛІОТЕКИ ---------- */
+let cubeLibPromise = null;
+function loadCubeLib(){
+  if(window.Cube) return Promise.resolve(window.Cube);
+  if(cubeLibPromise) return cubeLibPromise;
+  cubeLibPromise = new Promise((resolve, reject)=>{
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/cubejs@0.1.2/lib/cube.min.js',
+      'https://unpkg.com/cubejs@0.1.2/lib/cube.min.js'
+    ];
+    let i = 0;
+    const next = ()=>{
+      if(i >= urls.length){ reject(new Error('Не вдалося завантажити модуль розв\'язувача')); return; }
+      const s = document.createElement('script');
+      s.src = urls[i++];
+      s.onload = ()=>{
+        if(window.Cube) resolve(window.Cube);
+        else next();
+      };
+      s.onerror = next;
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return cubeLibPromise;
+}
+
+let solverInited = false;
+
+function validateNet(){
+  const counts = {};
+  const centers = {};
+  for(const f of NET_FACES){
+    for(let i=0;i<9;i++){
+      const c = netState[f][i];
+      if(!c) return {ok:false, msg:'Заповни всі 54 клітинки кубика.'};
+      counts[c] = (counts[c]||0) + 1;
+      if(i === 4) centers[f] = c;
+    }
+  }
+  for(const p of PALETTE){
+    const n = counts[p.id] || 0;
+    if(n !== 9) return {ok:false, msg:`Кольору «${p.name}» має бути рівно 9 клітинок (зараз ${n}).`};
+  }
+  const cs = new Set(Object.values(centers));
+  if(cs.size !== 6) return {ok:false, msg:'Центри граней мають бути 6 різних кольорів.'};
+  return {ok:true, centers};
+}
+
+function buildFacelets(centers){
+  const order = ['U','R','F','D','L','B'];
+  const c2l = {};
+  for(const f of order) c2l[centers[f]] = f;
+  let s = '';
+  for(const f of order){
+    for(let i=0;i<9;i++){
+      s += c2l[netState[f][i]];
+    }
+  }
+  return s;
+}
+
+function normMove(m){
+  m = m.trim();
+  if(!m) return '';
+  if(/^[URFDLB]1$/.test(m)) return m[0];
+  if(/^[URFDLB]3$/.test(m)) return m[0] + "'";
+  if(/^[URFDLB]2$/.test(m)) return m;
+  if(/^[URFDLB]'?$/.test(m)) return m;
+  return m;
+}
+function invertMove(m){
+  if(m.endsWith("'")) return m.slice(0,-1);
+  if(m.endsWith('2')) return m;
+  return m + "'";
+}
+
+let solMoves = [];
+let solIndex = 0;
+let solverCube = null;
+
+$('svSolve').onclick = async ()=>{
+  initAudio();
+  const v = validateNet();
+  if(!v.ok){
+    showToast(v.msg);
+    errSound();
+    vibrate(30);
+    return;
+  }
+  const facelets = buildFacelets(v.centers);
+  const btn = $('svSolve');
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Розв\'язую...';
+
+  try{
+    const Cube = await loadCubeLib();
+    if(!solverInited){
+      await new Promise(r=>setTimeout(r, 40));
+      Cube.initSolver();
+      solverInited = true;
+    }
+    await new Promise(r=>setTimeout(r, 40));
+
+    const cube = Cube.fromString(facelets);
+    const raw = cube.solve();
+    const moves = (raw || '').split(/\s+/).map(normMove).filter(Boolean);
+
+    if(!moves.length){
+      throw new Error('Порожнє рішення');
+    }
+
+    solMoves = moves;
+    solIndex = 0;
+    openSolverOutput();
+  }catch(err){
+    showToast('Не вдалося розв\'язати. Перевір, чи правильно розфарбований кубик.');
+    errSound();
+  }finally{
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+};
+
+function openSolverOutput(){
+  $('svInput').hidden = true;
+  $('svOutput').hidden = false;
+
+  requestAnimationFrame(()=>{
+    if(!solverCube){
+      solverCube = new Cube3D($('svScene'));
+    }
+    solverCube.resize();
+    solverCube.reset();
+
+    // Встановлюємо стан: застосовуємо обернену послідовність до зібраного кубика
+    const inv = solMoves.slice().reverse().map(invertMove);
+    for(const m of inv) solverCube.applyMove(m, false);
+
+    solIndex = 0;
+    updateSolverUI();
+  });
+}
+
+const FACE_UA = {R:'праву', L:'ліву', U:'верхню', D:'нижню', F:'передню', B:'задню'};
+function moveDesc(m){
+  const base = m[0];
+  const suf = m.slice(1);
+  const nm = FACE_UA[base] + ' грань';
+  if(suf === "'") return `Поверни ${nm} проти годинникової стрілки`;
+  if(suf === '2') return `Поверни ${nm} на 180°`;
+  return `Поверни ${nm} за годинниковою стрілкою`;
+}
+
+function updateSolverUI(){
+  const total = solMoves.length;
+  if(solIndex >= total){
+    $('svStepTitle').textContent = 'Готово!';
+    $('svDesc').textContent = 'Кубик складено! Молодець 🎉';
+    $('svNext').disabled = true;
+    $('svPrev').disabled = false;
+    return;
+  }
+  $('svStepTitle').textContent = `Крок ${solIndex+1} / ${total}`;
+  $('svDesc').textContent = moveDesc(solMoves[solIndex]) + ' (' + solMoves[solIndex] + ')';
+  $('svNext').disabled = false;
+  $('svPrev').disabled = solIndex === 0;
+}
+
+$('svNext').onclick = ()=>{
+  if(solIndex >= solMoves.length) return;
+  initAudio();
+  const m = solMoves[solIndex];
+  solverCube.doMove(m, true, 260);
+  clickSound();
+  vibrate(8);
+  solIndex++;
+  updateSolverUI();
+  if(solIndex >= solMoves.length){
+    winSound();
+    addXP(25);
+    checkStreak();
+    setTimeout(()=>{
+      showToast('🎉 Кубик складено! +25 XP');
+    }, 400);
+  }
+};
+
+$('svPrev').onclick = ()=>{
+  if(solIndex <= 0) return;
+  initAudio();
+  solIndex--;
+  const m = solMoves[solIndex];
+  solverCube.doMove(invertMove(m), true, 220);
+  clickSound();
+  updateSolverUI();
+};
+
+$('svBack').onclick = ()=>{
+  $('svOutput').hidden = true;
+  $('svInput').hidden = false;
+  clickSound();
+};
+
+/* ============================================================
+   ПРОФІЛЬ
+============================================================ */
+function renderProfile(){
+  const lv = getLevel(state.xp);
+  $('pfLevel').textContent = lv.cur.name;
+  $('pfXp').textContent = state.xp + ' XP' + (lv.next ? ' / ' + lv.next.xp : ' — максимум');
+  let pct = 100;
+  if(lv.next){
+    const span = lv.next.xp - lv.cur.xp;
+    const have = state.xp - lv.cur.xp;
+    pct = clamp(have/span*100, 0, 100);
+  }
+  $('pfBar').style.width = pct + '%';
+
+  const grid = $('badgeGrid');
+  grid.innerHTML = '';
+  for(const b of BADGES){
+    const on = !!state.badges[b.id];
+    const d = document.createElement('div');
+    d.className = 'badge' + (on ? ' on' : '');
+    d.innerHTML = `<div class="bi">${b.icon}</div>
+      <div><div class="bt">${b.name}</div><div class="bd">${b.desc}</div></div>`;
+    grid.appendChild(d);
+  }
+  updateProfileStats();
+}
+
+function updateProfileStats(){
+  const lessonsDone = Object.keys(state.lessons).length;
+  const ao5 = calcAo5(state.times);
+  const rows = [
+    ['Уроків пройдено', lessonsDone + ' / ' + LESSONS.length],
+    ['Рекорд PB', state.pb != null ? fmtTime(state.pb) : '—'],
+    ['Середнє Ao5', ao5 != null ? fmtTime(ao5) : '—'],
+    ['Спроб у таймері', state.times.length],
+    ['Рекорд спринту', state.sprintBest != null ? state.sprintBest.toFixed(2) + ' с' : '—'],
+    ['Стрік', state.streak + ' дн.'],
+    ['Всього ходів', state.totalMoves]
+  ];
+  const box = $('statList');
+  box.innerHTML = '';
+  for(const [k,v] of rows){
+    const d = document.createElement('div');
+    d.className = 'strow';
+    d.innerHTML = `<span class="k">${k}</span><span class="v">${v}</span>`;
+    box.appendChild(d);
+  }
+  updateHUD();
+}
+
+$('pfReset').onclick = ()=>{
+  showModal('⚠️', 'Скинути прогрес?', 'Усі досягнення, рекорди та стрік буде втрачено.', 'Скинути', ()=>{
+    state = {
+      xp:0, streak:0, lastActive:'', lessons:{}, badges:{},
+      times:[], pb:null, sprintBest:null, totalMoves:0, pifPaf:0
+    };
+    saveState();
+    updateHUD();
+    renderLessonList();
+    renderProfile();
+    updateTrainerStats();
+    showToast('Прогрес скинуто');
+  });
+};
+
+/* ============================================================
+   НАВІГАЦІЯ
+============================================================ */
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = $('s-' + name);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.screen === name));
+
+  if(name === 'lessons'){
+    requestAnimationFrame(()=>{ if(lessonCube && !$('lessonPlayer').hidden) lessonCube.resize(); });
+    renderLessonList();
+  }
+  if(name === 'trainer'){
+    updateTrainerStats();
+  }
+  if(name === 'profile'){
+    renderProfile();
+  }
+  if(name === 'solver'){
+    if(!$('net').children.length) initNet();
+    if(solverCube && !$('svOutput').hidden) requestAnimationFrame(()=>solverCube.resize());
+  }
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{ initAudio(); clickSound(); switchScreen(t.dataset.screen); };
+});
+
+/* ============================================================
+   PWA: MANIFEST + ІКОНКА
+============================================================ */
+function makeIcon(size){
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0b1020';
+  ctx.fillRect(0,0,size,size);
+
+  const pad = size * 0.14;
+  const s = size - pad*2;
+  const cell = s/3;
+  const colors = ['#c41e3a','#ff8000','#ffd500','#00a651','#0051ba','#f2f2f2'];
+
+  for(let i=0;i<3;i++){
+    for(let j=0;j<3;j++){
+      ctx.fillStyle = colors[(i*3+j) % 6];
+      ctx.beginPath();
+      const x = pad + j*cell + cell*0.06;
+      const y = pad + i*cell + cell*0.06;
+      const w = cell*0.88;
+      const r = w*0.16;
+      ctx.moveTo(x+r,y);
+      ctx.arcTo(x+w,y,x+w,y+w,r);
+      ctx.arcTo(x+w,y+w,x,y+w,r);
+      ctx.arcTo(x,y+w,x,y,r);
+      ctx.arcTo(x,y,x+w,y,r);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  return c.toDataURL('image/png');
+}
+
+function setupPWA(){
+  try{
+    const icon512 = makeIcon(512);
+    const icon192 = makeIcon(192);
+
+    const manifest = {
+      name: 'Кубік — Тренажер 3×3',
+      short_name: 'Кубік',
+      description: 'Тренажер складання кубика Рубіка 3×3: уроки, таймер, розв\'язувач',
+      start_url: location.href.split('#')[0],
+      scope: './',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#0b1020',
+      theme_color: '#0b1020',
+      lang: 'uk',
+      icons: [
+        {src: icon192, sizes:'192x192', type:'image/png', purpose:'any'},
+        {src: icon512, sizes:'512x512', type:'image/png', purpose:'any'},
+        {src: icon512, sizes:'512x512', type:'image/png', purpose:'maskable'}
+      ]
+    };
+
+    const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    const url = URL.createObjectURL(blob);
+
+    let link = document.querySelector('link[rel="manifest"]');
+    if(!link){
+      link = document.createElement('link');
+      link.rel = 'manifest';
+      document.head.appendChild(link);
+    }
+    link.href = url;
+
+    // apple-touch-icon
+    let ati = document.querySelector('link[rel="apple-touch-icon"]');
+    if(!ati){
+      ati = document.createElement('link');
+      ati.rel = 'apple-touch-icon';
+      document.head.appendChild(ati);
+    }
+    ati.href = icon192;
+
+    // favicon
+    let fav = document.querySelector('link[rel="icon"]');
+    if(!fav){
+      fav = document.createElement('link');
+      fav.rel = 'icon';
+      document.head.appendChild(fav);
+    }
+    fav.href = icon192;
+  }catch(e){}
+}
+
+/* ============================================================
+   ІНІЦІАЛІЗАЦІЯ
+============================================================ */
+function init(){
+  loadState();
+  setupPWA();
+  initNet();
+  buildSprintPad();
+  newScramble();
+  updateTrainerStats();
+  renderLessonList();
+  renderProfile();
+  updateHUD();
+
+  // Розблокування аудіо при першому дотику
+  const unlock = ()=>{ initAudio(); };
+  document.addEventListener('pointerdown', unlock, {once:true});
+  document.addEventListener('touchstart', unlock, {once:true});
+
+  // Стрік при першій взаємодії
+  document.addEventListener('pointerdown', ()=>{ checkStreak(); }, {once:true});
+
+  // Оновлення при зміні розміру
+  let rzT = null;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(rzT);
+    rzT = setTimeout(()=>{
+      if(lessonCube && !$('lessonPlayer').hidden) lessonCube.resize();
+      if(solverCube && !$('svOutput').hidden) solverCube.resize();
+    }, 180);
+  });
+  window.addEventListener('orientationchange', ()=>{
+    setTimeout(()=>{
+      if(lessonCube && !$('lessonPlayer').hidden) lessonCube.resize();
+      if(solverCube && !$('svOutput').hidden) solverCube.resize();
+    }, 320);
+  });
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
